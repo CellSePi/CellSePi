@@ -11,6 +11,7 @@ from backend.expert_mode.modules.read_files import ReadFiles
 from backend.expert_mode.modules.review import Review
 from backend.expert_mode.modules.spot_detection import SpotDetectionModule
 from backend.expert_mode.modules.read_dir import ReadDir
+from backend.expert_mode.modules.active_learning import ActiveLearning
 
 #Constants used in the PipelineBuildingTool(ExpertMode)
 CANVAS_HEIGHT = 10000
@@ -43,8 +44,10 @@ MODULE_REGISTRY = {
     "PROJECTION_3D_TO_2D": Project3dTo2d,
     "IMAGE_SEGMENTATION": ImageSegmentationModule,
     "SPOT_DETECTION": SpotDetectionModule,
+    "ACTIVE_LEARNING": ActiveLearning,
     "REVIEW": Review,
     "MASK_OPERATIONS": MaskOperations,
     "IMAGE_READOUT": ImageReadoutModule,
     "IMAGE_EXPORT": ImageExportModule,
+
 }

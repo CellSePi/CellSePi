@@ -16,6 +16,7 @@ from typing import Any, Optional
 import cv2
 import numpy as np
 import pandas as pd
+
 from reportlab.lib import colors
 from reportlab.lib import pagesizes
 from reportlab.lib.styles import getSampleStyleSheet
@@ -125,6 +126,7 @@ def load_directory(directory, mask_suffix=None,
             notifier("Organizing: Image Files")
             id_to_image = organize_files(tiff_files)
             notifier("Organizing: Mask Files")
+
             mask_files = [path for path in file_paths if path.suffix == ".npy" and path.stem.endswith(mask_suffix)]
             id_to_mask = organize_files(mask_files, mask_suffix=mask_suffix)
             notifier("Finished Organizing Files!")

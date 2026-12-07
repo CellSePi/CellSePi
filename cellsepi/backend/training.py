@@ -1,3 +1,4 @@
+import pathlib
 import re
 import traceback
 import json
@@ -125,6 +126,7 @@ def run_cellpose_training(model_type_str, working_dir, mask_filter, weight, sgd_
                 break
 
         if model_type is None:
+            print("no model_type")
             print(json.dumps({"type": "error", "text": f"Model type {model_type_str} not supported!", "error_trace": ""}), flush=True)
             return
 
@@ -157,12 +159,22 @@ def run_cellpose_training(model_type_str, working_dir, mask_filter, weight, sgd_
         print(json.dumps({"type": "log", "text": ">>> Loading images and masks..."}), flush=True)
 
         if model_type == ModelType.CP_CYTO or model_type == ModelType.CP_NUCLEI:
+            print("ich bin hier" )
             from backend.CellposeV3 import ioV3, modelsV3, trainV3
+            print(">>> Loading images and masks...", flush=True)
+            print(f"Training directory: {working_dir}", flush=True)
+            print(f"Mask filter: {mask_filter}", flush=True)
+
+            print("Files in training directory:", flush=True)
+
+            for file in pathlib.Path(working_dir).iterdir():
+                print(f" - {file.name}", flush=True)
             output = ioV3.load_train_test_data(
                 train_dir=working_dir,
                 mask_filter=mask_filter,
                 look_one_level_down=False
             )
+            print(">>> Images and masks loaded successfully!", flush=True)
         elif model_type in [ModelType.CP_SAM, ModelType.CP_SAM_V2, ModelType.CP_DINO, ModelType.CP_SMALL_DINO]:
             from cellpose import models, train, io
             output = io.load_train_test_data(
@@ -171,10 +183,14 @@ def run_cellpose_training(model_type_str, working_dir, mask_filter, weight, sgd_
                 look_one_level_down=False
             )
         else:
+            print(">>> Custom model not supported", flush=True)
             print(json.dumps({"type": "error", "text": "Custom Model not supported yet!", "error_trace": ""}), flush=True)
             return
 
         images, labels, image_names, test_images, test_labels, image_names_test = output
+        print(f">>> Number of images: {len(images)}", flush=True)
+        print(f">>> Number of labels: {len(labels)}", flush=True)
+        print(">>> Starting model initialization...", flush=True)
 
         if len(images) == 0 or len(labels) == 0:
             print(json.dumps({"type": "error", "text": "You need images and suitable masks to train a model!", "error_trace": ""}), flush=True)
@@ -210,7 +226,7 @@ def run_cellpose_training(model_type_str, working_dir, mask_filter, weight, sgd_
                     gpu=gpu_flag
                 )
 
-            train.train_seg(model.net, train_data=images, train_labels=labels, normalize=True,
+            trained_model_path, train_losses, test_losses= train.train_seg(model.net, train_data=images, train_labels=labels, normalize=True,
                             test_data=test_images, test_labels=test_labels, weight_decay=weight, SGD=sgd_value,
                             learning_rate=learning_rate, n_epochs=epochs, model_name=model_name, min_train_masks=1,
                             save_path=save_path, bsize=256)
@@ -234,15 +250,26 @@ def run_cellpose_training(model_type_str, working_dir, mask_filter, weight, sgd_
                 if test_images:
                     test_images, test_labels = flatten_3d_to_slices(test_images, test_labels)
 
-            trainV3.train_seg(model.net, train_data=images, train_labels=labels, channels=[0,0], normalize=True,
+            trained_model_path, train_losses, test_losses=trainV3.train_seg(model.net, train_data=images, train_labels=labels, channels=[0,0], normalize=True,
                               test_data=test_images, test_labels=test_labels, weight_decay=weight, SGD=sgd_value,
                               learning_rate=learning_rate, n_epochs=epochs, model_name=model_name, min_train_masks=1,
                               save_path=save_path)
 
-        print(json.dumps({"type": "finished", "text": "Finished Training"}), flush=True)
+        trained_model_path = pathlib.Path(trained_model_path)
+
+        if not trained_model_path.is_file():
+            raise FileNotFoundError(
+                f"Trained model was not saved: {trained_model_path}"
+            )
+
+        print(json.dumps({"type": "finished", "text": "Finished Training","model_path": str(trained_model_path)}), flush=True)
     except Exception:
         error_trace = traceback.format_exc()
-        print(json.dumps({"type": "error", "text": "Something went wrong while training! Pls look into the logs.","error_trace": error_trace}), flush=True)
+        print("\n" + "=" * 80, flush=True)
+        print("ERROR DURING CELLPOSE TRAINING", flush=True)
+        print(error_trace, flush=True)
+        print("=" * 80 + "\n", flush=True)
+        print(json.dumps({"type": "error", "text": "Something went wrong while training! Please look into the logs.","error_trace": error_trace}), flush=True)
 
 def flatten_3d_to_slices(images, labels):
     flat_imgs, flat_lbls = [], []

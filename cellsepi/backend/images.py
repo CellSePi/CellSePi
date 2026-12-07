@@ -82,7 +82,8 @@ class BatchImageSegmentation(Notifier):
             model_path=None,
             model_type=None,
             module_directory=None,
-            cancel_event=None
+            cancel_event=None,
+            active_learning = False
             ):
         """
         Applies the segmentation model to every image and stores the resulting masks.
@@ -124,7 +125,8 @@ class BatchImageSegmentation(Notifier):
             "mask_deletion_diameter": settings_manager.settings.segmentation.mask_deletion_diameter,
             "eval_without_flow_thresh": settings_manager.settings.segmentation.eval_without_flow_threshold,
             "flow_threshold": settings_manager.settings.segmentation.flow_threshold,
-            "rescale_settings": settings_manager.settings.performance.segmentation_downscaling.model_dump(mode="json")
+            "rescale_settings": settings_manager.settings.performance.segmentation_downscaling.model_dump(mode="json"),
+            "active_learning" : active_learning
         }
 
         cmd = get_multi_worker_command()

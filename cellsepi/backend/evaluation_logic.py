@@ -17,7 +17,8 @@ def run_cellpose_evaluation(image_paths,
                             mask_deletion_diameter,
                             eval_without_flow_thresh,
                             flow_threshold,
-                            rescale_settings
+                            rescale_settings,
+                            active_learning
                             ):
     import numpy as np
     import cv2
@@ -73,13 +74,13 @@ def run_cellpose_evaluation(image_paths,
         )
         for iN, image_id in enumerate(image_paths):
             current_diameter = diameter
-
-            if image_id in mask_paths and segmentation_channel in mask_paths[image_id] and mask_paths[image_id][
-                segmentation_channel] is not None:
-                percent = int((current_done_count / n_images) * 100)
-                print(json.dumps({"type": "progress", "percent": percent, "image_id": image_id, "skipped": True}),
-                      flush=True)
-                continue
+            if not active_learning:
+                if image_id in mask_paths and segmentation_channel in mask_paths[image_id] and mask_paths[image_id][
+                    segmentation_channel] is not None:
+                    percent = int((current_done_count / n_images) * 100)
+                    print(json.dumps({"type": "progress", "percent": percent, "image_id": image_id, "skipped": True}),
+                          flush=True)
+                    continue
 
             image_path = image_paths[image_id][segmentation_channel]
             image = tifffile.imread(image_path)

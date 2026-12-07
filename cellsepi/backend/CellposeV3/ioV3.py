@@ -473,7 +473,7 @@ def load_train_test_data(train_dir, test_dir=None, image_filter=None,
 
 
 def masks_flows_to_seg(images, masks, flows, file_names, diams=30., channels=None,
-                       imgs_restore=None, restore_type=None, ratio=1.):
+                       imgs_restore=None, restore_type=None, ratio=1., mask_source="prediction"):
     """Save output of model eval to be loaded in GUI.
 
     Can be list output (run on multiple images) or single output (run on single image).
@@ -561,7 +561,12 @@ def masks_flows_to_seg(images, masks, flows, file_names, diams=30., channels=Non
         "flows":
             flowi,
         "diameter":
-            diams
+            diams,
+        "mask_source":
+            mask_source,
+        "approved":
+            False
+
     }
     if restore_type is not None and imgs_restore is not None:
         dat["restore"] = restore_type
