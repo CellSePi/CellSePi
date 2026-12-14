@@ -35,6 +35,7 @@ class ActiveLearning(Module):
     def __init__(self, module_id:str=None)-> None:
         super().__init__(module_id)
 
+        self._edit_allowed = None
         self.model_path_to_use = None
         self.inputs = InputPorts(
             InputPort("image_paths", dict),
@@ -73,11 +74,20 @@ class ActiveLearning(Module):
         # Gallery status icons
         self._icon_check = {}
         self._icon_x = {}
+        self.image_area_visible = True
+        self.toggle_button = ft.IconButton(
+            icon=ft.Icons.KEYBOARD_ARROW_UP,
+            on_click=self.toggle_image_area,
+            tooltip="Expand/Collape editing window",
+        )
+
+
 
         # Selected images
         self._selected_images_visualise = {}
         self.selected_for_review = set()
         self.approved_training_images = set()
+        self.manual_selection_mode = False
 
         #Learning settiings
         self.learning_strategy = "Manual"
@@ -159,6 +169,8 @@ class ActiveLearning(Module):
 
         #GUI
 
+        # GUI
+
         self._learning_tab = self._build_learning_tab()
         self._review_tab = self._build_review_tab()
         self._training_tab = self._build_training_tab()
@@ -172,7 +184,7 @@ class ActiveLearning(Module):
                 controls=[
                     ft.TabBar(
                         tabs=[
-                            ft.Tab(label="Settings"),
+                            ft.Tab(label="Image Selection"),
                             ft.Tab(label="Learning"),
                             ft.Tab(label="Segmentation"),
                         ]
@@ -193,18 +205,24 @@ class ActiveLearning(Module):
             content=ft.Container(
                 content=self._control_tabs,
                 padding=15,
-                height=220,
-                expand=True
-            )
+                expand=True,
+            ),
+            height=220,
+        )
+
+        self.image_container = ft.Container(
+            content=self._canvas,
+            expand=True,
         )
 
         self._editor_panel = ft.Column(
             controls=[
-                self._canvas,
-                self._control_panel
+                self.toggle_button,
+                self.image_container,
+                self._control_panel,
             ],
-            expand=True,
-            spacing=10
+            expand=3,
+            spacing=10,
         )
 
         self._gallery_tabs = ft.Tabs(
@@ -233,14 +251,10 @@ class ActiveLearning(Module):
         self._settings = ft.Row(
             controls=[
                 self._editor_panel,
-
-                ft.Card(
-                    content=ft.Container(
-                        content=self._gallery_tabs,
-                        width=300,
-                        padding=15,
-                        expand=True,
-                    )
+                ft.Container(
+                    content=self._gallery_tabs,
+                    width=300,
+                    expand=True,
                 ),
             ],
             expand=True,
@@ -386,11 +400,14 @@ class ActiveLearning(Module):
                                     width=156,
                                     height=156
                                 ),
-                                on_tap=lambda e, img_id=image_id, c_id=channel_id:
-                                self._canvas.page.run_task(
-                                    select_image,
-                                    img_id,
-                                    c_id
+                                on_tap=lambda e, img_id=image_id, c_id=channel_id: (
+                                    self._toggle_image_for_review(img_id)
+                                    if self.manual_selection_mode
+                                    else self._canvas.page.run_task(
+                                        select_image,
+                                        img_id,
+                                        c_id
+                                    )
                                 )
                             ),
                             ft.Text(
@@ -427,7 +444,6 @@ class ActiveLearning(Module):
             )
 
 
-            self.update_mask_check(image_id, update=False)
 
             self._icon_reviewed[image_id] = ft.Text(
                 "Approved",
@@ -436,6 +452,7 @@ class ActiveLearning(Module):
                 weight=ft.FontWeight.BOLD,
                 visible=image_id in self.reviewed_images,
             )
+            self.update_mask_check(image_id, update=False)
 
             # Gallery entry
 
@@ -463,25 +480,33 @@ class ActiveLearning(Module):
         if mask_added_or_removed:
             self.update_mask_check(image_id)
 
-
     def update_mask_check(self, image_id, update=True):
-        """
-        Updates the symbol next to series number of image to a check or x, depending on if the corresponding image is available.
-        Args:
-            image_id: the id of the image to check mask availability
-            update: True to update the gui
-        """
-        if (self.inputs.mask_paths.data is not None
-                and image_id in self.inputs.mask_paths.data
-                and self.user_segmentation_channel in self.inputs.mask_paths.data[image_id]):
-            self._icon_check[image_id].visible = True
-            self._icon_x[image_id].visible = False
-        else:
-            self._icon_check[image_id].visible = False
-            self._icon_x[image_id].visible = True
+
+        mask_channels = self.inputs.mask_paths.data.get(image_id, {})
+
+        has_mask = self.user_segmentation_channel in mask_channels
+
+        self._icon_check[image_id].visible = has_mask
+        self._icon_x[image_id].visible = not has_mask
+
+        approved = False
+
+        if has_mask:
+            mask_path = mask_channels[self.user_segmentation_channel]
+
+            mask_data = np.load(
+                mask_path,
+                allow_pickle=True
+            ).item()
+
+            approved = mask_data.get("approved", False)
+
+        self._icon_reviewed[image_id].visible = approved
+
         if update:
             self._icon_check[image_id].update()
             self._icon_x[image_id].update()
+            self._icon_reviewed[image_id].update()
 
     def update_all_masks_check(self):
         """
@@ -494,20 +519,15 @@ class ActiveLearning(Module):
     def _build_review_tab(self):
         self.review_images_container = ft.Container(
             expand=True,
-            height=190,
             padding=10,
             border=ft.Border.all(1, ft.Colors.TRANSPARENT),
-            content=ft.Row(
-                controls=[],
-                scroll=ft.ScrollMode.AUTO,
-                spacing=10,
-            ),
         )
 
         return ft.Container(
+            expand=True,
             padding=10,
             content=ft.Column(
-                scroll = ft.ScrollMode.AUTO,
+                expand=True,
                 controls=[
                     ft.Row(
                         controls=[
@@ -519,23 +539,12 @@ class ActiveLearning(Module):
                                 "Mark as reviewed",
                                 icon=ft.Icons.CHECK,
                                 on_click=lambda e: self.mark_as_reviewed(self.image_id),
-                                expand=True,
                             ),
-
-
                         ],
                         spacing=15,
                         vertical_alignment=ft.CrossAxisAlignment.CENTER,
                     ),
-                    ft.Row(
-                        controls=[self.review_images_container,
-
-                        ],
-                        spacing=15,
-                        vertical_alignment=ft.CrossAxisAlignment.CENTER,
-                    ),
-
-
+                    self.review_images_container,
                 ],
                 spacing=10,
             ),
@@ -543,12 +552,10 @@ class ActiveLearning(Module):
 
     def _build_learning_tab(self):
         self.learning_strategy_dropdown = ft.Dropdown(
-            label="Learning strategy",
-            value="Manual",
+            hint_text="Choose mode",
             options=[
                 ft.dropdown.Option("Manual"),
                 ft.dropdown.Option("Assisted"),
-                ft.dropdown.Option("Hybrid"),
             ],
             on_select=self._on_learning_strategy_changed,
         )
@@ -605,9 +612,7 @@ class ActiveLearning(Module):
             "Select images for review",
             icon=ft.Icons.AUTO_AWESOME,
             visible=False,
-            on_click=lambda e: e.page.run_task(
-                self.update_review_selection
-            ),
+            on_click=self._on_select_images_for_review,
         )
 
         return ft.Container(
@@ -861,6 +866,10 @@ class ActiveLearning(Module):
         self.approved_training_images.add(image_id)
         self.selected_for_review.discard(image_id)
 
+        for indicator in self._selected_images_visualise[image_id].values():
+            indicator.visible = False
+            indicator.update()
+
         mask_channels = self.inputs.mask_paths.data.get(image_id, {})
 
         #mark as modified and used for training
@@ -955,24 +964,28 @@ class ActiveLearning(Module):
 
     def update_review_icons(self):
 
-        # Nur Review- und Approved-Status aktualisieren
         for image_id, icon in self._icon_reviewed.items():
             icon.visible = image_id in self.reviewed_images
-            icon.update()
 
         for image_id, icon in self._icon_review_selected.items():
             icon.visible = image_id in self.selected_for_review
-            icon.update()
+
+        self._image_gallery.update()
 
     def _on_learning_strategy_changed(self, e):
-        strategy = self.learning_strategy_dropdown.value
+        self.learning_strategy = e.control.value
 
-        assisted = strategy in ("Assisted", "Hybrid")
 
-        self.sampling_size_field.visible = assisted
-        self.uncertainty_threshold_container.visible = assisted
+        is_assisted = self.learning_strategy == "Assisted"
 
-        self.sampling_button.visible = assisted
+        self.sampling_button.visible = True
+        self.sampling_button.text = "Select images for review"
+        self.sampling_button.icon = ft.Icons.AUTO_AWESOME
+
+        self.manual_selection_mode = False
+
+        self.sampling_size_field.visible = is_assisted
+        self.uncertainty_threshold_container.visible = is_assisted
 
         self.sampling_size_field.update()
         self.uncertainty_threshold_container.update()
@@ -1095,6 +1108,7 @@ class ActiveLearning(Module):
             self.outputs.mask_paths.data = self.inputs.mask_paths.data
             return
         self.segmentation_status.value = "Segment images...."
+        self.segmentation_status.update()
 
         BatchImageSegmentation(
             segmentation_channel=self.user_segmentation_channel,
@@ -1134,6 +1148,12 @@ class ActiveLearning(Module):
         self.outputs.mask_paths.data = self.inputs.mask_paths.data
 
     async def start_training(self, e=None):
+        self.manual_selection_mode = False
+
+        self.sampling_button.text = "Select images for review"
+        self.sampling_button.icon = ft.Icons.AUTO_AWESOME
+        self.sampling_button.update()
+
         self._training_error_occurred = False
         self.trained_model_path = None
         if self.training_running or self.segmentation_running:
@@ -1389,8 +1409,6 @@ class ActiveLearning(Module):
         self.training_button.update()
         self.segmentation_button.update()
 
-
-
     def _update_review_images(self):
 
         review_groups = []
@@ -1399,7 +1417,6 @@ class ActiveLearning(Module):
         for image_id in self.selected_for_review:
 
             channels = self.inputs.image_paths.data.get(image_id, {})
-
             channel_cards = []
 
             for channel_id, image_path in channels.items():
@@ -1410,7 +1427,6 @@ class ActiveLearning(Module):
 
                 card = ft.Container(
                     content=ft.Column(
-                        scroll = ft.ScrollMode.AUTO,
                         controls=[
                             ft.Image(
                                 src=image_path,
@@ -1442,18 +1458,29 @@ class ActiveLearning(Module):
                 self._review_image_cards[(image_id, channel_id)] = card
                 channel_cards.append(card)
 
-            # Eine Gruppe pro image_id
             image_group = ft.Container(
                 content=ft.Column(
                     controls=[
-                        ft.Text(
-                            image_id,
-                            weight=ft.FontWeight.BOLD,
-                            size=13,
+                        ft.Row(
+                            controls=[
+                                ft.Text(
+                                    image_id,
+                                    weight=ft.FontWeight.BOLD,
+                                    size=13,
+                                ),
+                                ft.IconButton(
+                                    icon=ft.Icons.DELETE_OUTLINE,
+                                    tooltip="Remove from review",
+                                    on_click=lambda e, img_id=image_id:
+                                    self._remove_review_image(img_id),
+                                ),
+                            ],
+                            alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
                         ),
                         ft.Row(
                             controls=channel_cards,
                             spacing=10,
+                            scroll=ft.ScrollMode.AUTO,
                         ),
                     ],
                     spacing=5,
@@ -1463,13 +1490,12 @@ class ActiveLearning(Module):
 
             review_groups.append(image_group)
 
-        # Alle Gruppen in einem gemeinsamen Container
-        self.review_images_container.content = ft.Column(
+        self.review_images_container.content = ft.ListView(
             controls=review_groups,
             spacing=15,
-            scroll=ft.ScrollMode.AUTO,
-            horizontal_alignment=ft.CrossAxisAlignment.START
+            expand=True,
         )
+
         self.review_images_container.update()
 
     def _select_review_image(self, image_id, channel_id):
@@ -1510,8 +1536,8 @@ class ActiveLearning(Module):
                             text_align=ft.TextAlign.CENTER
                         ),
                         self._icon_check[image_id],
-                        self._icon_reviewed[image_id],
                         self._icon_x[image_id],
+                        self._icon_reviewed[image_id],
                     ],
                     spacing=2,
                 ),
@@ -1663,3 +1689,81 @@ class ActiveLearning(Module):
             f"{self.uncertainty_threshold_slider.value:.2f}"
         )
         self.uncertainty_threshold_value.update()
+
+    def toggle_image_area(self, e):
+        self.image_area_visible = not self.image_area_visible
+
+        self.image_container.visible = self.image_area_visible
+        self.image_container.expand = self.image_area_visible
+
+        self._control_panel.height = (
+            220 if self.image_area_visible else None
+        )
+        self._control_panel.expand = not self.image_area_visible
+
+        self.toggle_button.icon = (
+            ft.Icons.KEYBOARD_ARROW_UP
+            if self.image_area_visible
+            else ft.Icons.KEYBOARD_ARROW_DOWN
+        )
+
+        self._editor_panel.update()
+
+
+    def destroy(self):
+        if self in self._instances:
+            self._instances.remove(self)
+
+        # Bildanzeige zurücksetzen
+        if self._canvas is not None:
+            self._canvas.reset_image(without_update=True)
+
+        # Referenzen auf Bilddaten und GUI-Controls lösen
+        self._selected_images_visualise.clear()
+        self._image_gallery.controls.clear()
+
+        super().destroy()
+
+    def _toggle_image_for_review(self, image_id):
+        if image_id in self.selected_for_review:
+            self.selected_for_review.remove(image_id)
+        else:
+            self.selected_for_review.add(image_id)
+
+        for channel_id, indicator in self._selected_images_visualise[image_id].items():
+            indicator.visible = image_id in self.selected_for_review
+            indicator.update()
+
+        self._update_review_images()
+        self.update_review_icons()
+
+    def _remove_review_image(self, image_id):
+        self.selected_for_review.discard(image_id)
+
+        for indicator in self._selected_images_visualise[image_id].values():
+            indicator.visible = False
+            indicator.update()
+
+        self.update_review_icons()
+        self._update_review_images()
+
+    def _on_select_images_for_review(self, e):
+        if self.learning_strategy == "Assisted":
+            e.page.run_task(self.update_review_selection)
+
+        elif self.learning_strategy == "Manual":
+            self.manual_selection_mode = not self.manual_selection_mode
+            if self.image_id is not None and self.channel_id is not None:
+                self._selected_images_visualise[self.image_id][self.channel_id].visible = False
+
+            self.image_id = None
+            self.channel_id = None
+
+            # Canvas leeren
+            self._canvas.reset_image(without_update=True)
+            self.sampling_button.text = (
+                "Finish selection"
+                if self.manual_selection_mode
+                else "Select images for review"
+            )
+            self.sampling_button.update()
