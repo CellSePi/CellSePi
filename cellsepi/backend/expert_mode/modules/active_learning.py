@@ -90,7 +90,7 @@ class ActiveLearning(Module):
         self.manual_selection_mode = False
 
         #Learning settiings
-        self.learning_strategy = "Manual"
+        self.learning_strategy = None
         self.uncertainty_threshold = 0.5
         self.review_batch_size = 10
 
@@ -248,18 +248,32 @@ class ActiveLearning(Module):
             ),
         )
 
-        self._settings = ft.Row(
-            controls=[
-                self._editor_panel,
-                ft.Container(
-                    content=self._gallery_tabs,
-                    width=300,
-                    expand=True,
-                ),
-            ],
+        self._settings = ft.Container(
+            content=ft.Row(
+                controls=[
+                    ft.Container(
+                        content=self._editor_panel,
+                        expand=3,
+                        padding=10,
+                        bgcolor=ft.Colors.WHITE,
+                        border_radius=10,
+                    ),
+                    ft.Container(
+                        content=self._gallery_tabs,
+                        width=300,
+                        expand=True,
+                        padding=10,
+                        bgcolor=ft.Colors.WHITE,
+                        border_radius=10,
+                    ),
+                ],
+                expand=True,
+                spacing=15,
+            ),
             expand=True,
-            spacing=10,
-            margin=20,
+            padding=15,
+            bgcolor=ft.Colors.GREY_100,
+            border_radius=15,
         )
 
         ActiveLearning._instances.append(self)
@@ -303,6 +317,7 @@ class ActiveLearning(Module):
         self.channel_id = None
 
         self.reviewed_images.clear()
+        self.selected_for_review.clear()
 
         self._image_gallery.controls.clear()
 
@@ -401,9 +416,7 @@ class ActiveLearning(Module):
                                     height=156
                                 ),
                                 on_tap=lambda e, img_id=image_id, c_id=channel_id: (
-                                    self._toggle_image_for_review(img_id)
-                                    if self.manual_selection_mode
-                                    else self._canvas.page.run_task(
+                                    self._canvas.page.run_task(
                                         select_image,
                                         img_id,
                                         c_id
@@ -479,6 +492,10 @@ class ActiveLearning(Module):
 
         if mask_added_or_removed:
             self.update_mask_check(image_id)
+
+        if self.learning_strategy == "Manual":
+            self.selected_for_review.add(image_id)
+            self._update_review_images()
 
     def update_mask_check(self, image_id, update=True):
 
@@ -978,7 +995,7 @@ class ActiveLearning(Module):
 
         is_assisted = self.learning_strategy == "Assisted"
 
-        self.sampling_button.visible = True
+        self.sampling_button.visible = is_assisted
         self.sampling_button.text = "Select images for review"
         self.sampling_button.icon = ft.Icons.AUTO_AWESOME
 
@@ -1767,3 +1784,4 @@ class ActiveLearning(Module):
                 else "Select images for review"
             )
             self.sampling_button.update()
+
