@@ -11,7 +11,7 @@ import pandas as pd
 import numpy as np
 
 from backend.constants import ExportFileType
-from backend.data_util import load_image_to_numpy, export_dataframe_to_pdf
+from backend.data_util import load_image_to_numpy, export_dataframe_to_pdf, export_dataframe
 from backend.error_manager import ErrorManager
 from backend.expert_mode.event_manager import EventManager
 from backend.expert_mode.listener import ProgressEvent
@@ -354,15 +354,8 @@ class BatchImageReadout(Notifier):
         readout_path = self.file_path
         df = pd.DataFrame(row_entries)
 
-        match self.export_file_type:
-            case ExportFileType.EXCEL:
-                df.to_excel(readout_path, index=False)
-            case ExportFileType.CSV:
-                df.to_csv(readout_path, index=False)
-            case ExportFileType.TSV:
-                df.to_csv(readout_path, sep="\t", index=False)
-            case ExportFileType.PDF:
-                export_dataframe_to_pdf(df, str(readout_path.absolute()))
+        export_dataframe(df, readout_path, self.export_file_type)
+
 
         if event_manager is None:
             kwargs = {}
