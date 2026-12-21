@@ -52,5 +52,5 @@ MODULE_REGISTRY = {
     "IMAGE_READOUT": ImageReadoutModule,
     "IMAGE_EXPORT": ImageExportModule,
     "COLOCALIZATION": Colocalization,
-    "TABLE_VIEWER": TableViewer,
+    # "TABLE_VIEWER": TableViewer,
 }
