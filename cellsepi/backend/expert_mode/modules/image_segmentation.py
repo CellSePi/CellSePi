@@ -21,25 +21,25 @@ class ImageSegmentationModule(Module):
         self.outputs = OutputPorts(
             OutputPort("mask_paths", dict),
         )
-        self.user_model_type: ModelType = ModelType.CUSTOM
-        self.user_model_path: FilePath = FilePath()
-        self.user_segmentation_channel: str = "2"
-        self.user_diameter: float = 125.00
-        self.limit_user_diameter: Limit = Limit(min_val=0.00)
+        self.user_Model_Type: ModelType = ModelType.CUSTOM
+        self.user_Model_Path: FilePath = FilePath()
+        self.user_Segmentation_Channel: str = "2"
+        self.user_Diameter: float = 125.00
+        self.limit_user_Diameter: Limit = Limit(min_val=0.00)
         self.user_mask_suffix: str = "_seg"
-        self.user_overwrite_existing_masks: bool = False
-        self.on_change_user_model_type = self.update_model_path_activation
+        self.user_Overwrite_Existing_Masks: bool = False
+        self.on_change_user_Model_Type = self.update_model_path_activation
 
     def settings_init(self):
-        self.ref_user_model_path.animate_opacity = 600
+        self.ref_user_Model_Path.animate_opacity = 600
         self.update_model_path_activation()
 
     def update_model_path_activation(self):
-        if self.user_model_type is ModelType.CUSTOM:
-            self.ref_user_model_path.current.opacity = 1
+        if self.user_Model_Type is ModelType.CUSTOM:
+            self.ref_user_Model_Path.current.opacity = 1
             self._settings.update()
         else:
-            self.ref_user_model_path.current.opacity = 0
+            self.ref_user_Model_Path.current.opacity = 0
             self._settings.update()
 
     def run(self):
@@ -47,26 +47,26 @@ class ImageSegmentationModule(Module):
             self.inputs.mask_paths.data = {}
         else:
             masks = self.inputs.mask_paths.data
-            if self.user_overwrite_existing_masks:
+            if self.user_Overwrite_Existing_Masks:
                 for img in masks:
-                    path = masks[img][self.user_segmentation_channel]
+                    path = masks[img][self.user_Segmentation_Channel]
                     if os.path.exists(path):
                         os.remove(path)
-                    masks[img].pop(self.user_segmentation_channel, None)
+                    masks[img].pop(self.user_Segmentation_Channel, None)
 
         base_dir = self.get_working_directory()
 
         try:
             BatchImageSegmentation(
-                segmentation_channel=self.user_segmentation_channel,
-                diameter=self.user_diameter,
+                segmentation_channel=self.user_Segmentation_Channel,
+                diameter=self.user_Diameter,
                 suffix=self.user_mask_suffix
             ).run(
                 self.event_manager,
                 self.inputs.image_paths.data,
                 self.inputs.mask_paths.data,
-                self.user_model_path.path,
-                model_type=self.user_model_type,
+                self.user_Model_Path.path,
+                model_type=self.user_Model_Type,
                 module_directory=base_dir,
                 cancel_event=self._cancel_event
             )

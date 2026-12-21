@@ -16,8 +16,8 @@ self.outputs = OutputPorts(
 )
 [end:ports]
 [start:settings]
-self.user_threshold: float = 0.5
-self.limit_user_threshold = Limit(min_val=0.0, max_val=1.0)
+self.user_Threshold: float = 0.5
+self.limit_user_Threshold = Limit(min_val=0.0, max_val=1.0)
 [end:settings]
 
 [start:run]

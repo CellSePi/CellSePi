@@ -28,7 +28,7 @@ class Project3dTo2d(Module):
         self.outputs = OutputPorts(
             OutputPort("image_paths", dict),
         )
-        self.user_projection_type: ProjectionType = ProjectionType.Z_MAX
+        self.user_Projection_Type: ProjectionType = ProjectionType.Z_MAX
 
     def run(self):
         images = self.inputs.image_paths.data
@@ -50,7 +50,7 @@ class Project3dTo2d(Module):
                 image = tifffile.imread(image_path)  # dimensions are: Z,Y,X
                 if image.ndim != 3:
                     raise PipelineRunningException("Value Error", "Wrong image format, expected a 3D image.")
-                if self.user_projection_type == ProjectionType.Z_MAX:
+                if self.user_Projection_Type == ProjectionType.Z_MAX:
                     projected = np.max(image, axis=0)
                     suffix = "_max"
                 else:
