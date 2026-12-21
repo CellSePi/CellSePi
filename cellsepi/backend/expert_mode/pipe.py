@@ -18,7 +18,7 @@ class Pipe:
     """
     Transfers the data from one module to another.
     """
-    def __init__(self,source_module: Module,target_module: Module, ports: List[Union[str,Tuple[str,str]]] = None):
+    def __init__(self, source_module: Module,target_module: Module, ports: List[Union[str,Tuple[str,str]]] = None):
         """
         Raises:
             ValueError: If the source and target modules do not different.

@@ -1,9 +1,11 @@
 from backend.expert_mode.listener import *
 
+
 class EventManager:
     """
     Manages the different Listeners and notify them if they associated event happens.
     """
+
     def __init__(self):
         self._listeners: dict[Type[Event], List[EventListener]] = {}
 
@@ -27,7 +29,7 @@ class EventManager:
         if len(self._listeners[event_type]) == 0:
             del self._listeners[event_type]
 
-    def notify(self,event: Event):
+    def notify(self, event: Event):
         """
         Notify all listeners associated with the given event.
         """

@@ -294,7 +294,8 @@ class PipelineManager:
                 if self.check_module_runnable(module_name):
                     self.executing = module_name
                     self.event_manager.notify(ModuleStartedEvent(module_name))
-                    future = executor.submit(run_module,module)  # If the run of a module returns True, the module wants to stop the pipeline
+                    future = executor.submit(run_module,
+                                             module)  # If the run of a module returns True, the module wants to stop the pipeline
                     result = future.result()
                     if self._cancel_event.is_set():
                         executor.shutdown(wait=False, cancel_futures=True)
