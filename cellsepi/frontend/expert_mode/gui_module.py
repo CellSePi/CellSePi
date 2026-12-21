@@ -88,7 +88,8 @@ class ModuleGUI(ft.GestureDetector):
                                                 shape=ft.RoundedRectangleBorder(radius=12),
                                             ), on_click=self.open_options,
                                             tooltip="Options", hover_color=ft.Colors.WHITE12,
-                                            visible=self.module.settings is not None or bool(self.module.get_user_attributes), )
+                                            visible=self.module.settings is not None
+                                                    or bool(self.module.get_user_attributes), )
         self.copy_button = ft.IconButton(icon=ft.Icons.CONTENT_COPY, icon_color=ft.Colors.WHITE60,
                                          style=ft.ButtonStyle(shape=ft.RoundedRectangleBorder(radius=12)),
                                          on_click=self.copy_module,
@@ -860,6 +861,8 @@ class ModuleGUI(ft.GestureDetector):
         """
         items = []
         for attribute_name in attributes:
+
+            attribute_label = attribute_name.removeprefix("user_").replace("_", " ")
             value = getattr(self.module, attribute_name)
             typ = type(value)
             if typ == str:
@@ -867,14 +870,16 @@ class ModuleGUI(ft.GestureDetector):
                 setattr(self.module, "ref_" + attribute_name, ref)
                 items.append(
                     ft.TextField(
-                        label=attribute_name.removeprefix("user_"),
+                        label=attribute_label,
                         border_color=MAIN_COLOR,
                         value=str(value),
                         ref=ref,
                         on_blur=lambda e, attr_name=attribute_name, type_atr=typ:
-                        self.pipeline_gui.page.run_task(self.on_change, e,
-                                                        attr_name,
-                                                        type_atr),
+                        self.pipeline_gui.page.run_task(
+                            self.on_change, e,
+                            attr_name,
+                            type_atr
+                        ),
                         height=60,
                     )
                 )
@@ -895,17 +900,19 @@ class ModuleGUI(ft.GestureDetector):
                 setattr(self.module, "ref_" + attribute_name, ref)
                 items.append(
                     ft.TextField(
-                        label=attribute_name.removeprefix("user_"),
+                        label=attribute_label,
                         border_color=MAIN_COLOR,
                         value=str(value),
                         ref=ref,
                         input_filter=ft.InputFilter(allow=True, regex_string=current_regex, replacement_string=""),
                         on_blur=lambda e, attr_name=attribute_name, type_atr=typ, mi=min_val, ma=max_val:
-                        self.pipeline_gui.page.run_task(self.on_change, e,
-                                                        attr_name,
-                                                        type_atr,
-                                                        mi,
-                                                        ma),
+                        self.pipeline_gui.page.run_task(
+                            self.on_change, e,
+                            attr_name,
+                            type_atr,
+                            mi,
+                            ma
+                        ),
                         height=60,
                     )
                 )
@@ -927,22 +934,24 @@ class ModuleGUI(ft.GestureDetector):
                 setattr(self.module, "ref_" + attribute_name, ref)
                 items.append(
                     ft.TextField(
-                        label=attribute_name.removeprefix("user_"),
+                        label=attribute_label,
                         border_color=MAIN_COLOR,
                         value=str(value),
                         ref=ref,
                         input_filter=ft.InputFilter(allow=True, regex_string=current_regex, replacement_string=""),
                         on_blur=lambda e, attr_name=attribute_name, type_atr=typ, mi=min_val, ma=max_val:
-                        self.pipeline_gui.page.run_task(self.on_change, e,
-                                                        attr_name,
-                                                        type_atr,
-                                                        mi,
-                                                        ma),
+                        self.pipeline_gui.page.run_task(
+                            self.on_change, e,
+                            attr_name,
+                            type_atr,
+                            mi,
+                            ma
+                        ),
                         height=60,
                     )
                 )
             elif typ == bool:
-                text = ft.Text(attribute_name.removeprefix("user_"), weight=ft.FontWeight.BOLD)
+                text = ft.Text(attribute_label, weight=ft.FontWeight.BOLD)
                 index = 0 if not value else 1
                 on_change = getattr(self.module, "on_change_" + attribute_name, None)
                 if on_change is None:
@@ -964,7 +973,7 @@ class ModuleGUI(ft.GestureDetector):
                 items.append(choosing)
             elif typ == FilePath:
                 text_field = ft.TextField(
-                    label=attribute_name.removeprefix("user_"),
+                    label=attribute_label,
                     border_color=MAIN_COLOR,
                     value=format_directory_path(value.path, 50),
                     height=60,
@@ -1004,7 +1013,7 @@ class ModuleGUI(ft.GestureDetector):
                 )
             elif typ == DirectoryPath:
                 text_field = ft.TextField(
-                    label=attribute_name.removeprefix("user_"),
+                    label=attribute_label,
                     border_color=MAIN_COLOR,
                     value=format_directory_path(value.path, 50),
                     height=60,
@@ -1042,7 +1051,7 @@ class ModuleGUI(ft.GestureDetector):
             elif type(typ) == enum.EnumType:  # An enumeration
                 enum_class = typ
                 enum_items = list(enum_class)
-                text = ft.Text(attribute_name.removeprefix("user_"), weight=ft.FontWeight.BOLD)
+                text = ft.Text(attribute_label, weight=ft.FontWeight.BOLD)
                 index = enum_items.index(value)
                 on_change = getattr(self.module, "on_change_" + attribute_name, None)
                 if on_change is None:
@@ -1094,12 +1103,13 @@ class ModuleGUI(ft.GestureDetector):
         Handles if a file is selected.
         """
         suffix = getattr(self.module, attr_name).suffix
-        files = await file_picker.pick_files(allow_multiple=False,
-                                             dialog_title=attr_name.removeprefix("user_"),
-                                             file_type=ft.FilePickerFileType.CUSTOM if suffix is not None else ft.FilePickerFileType.ANY,
-                                             allowed_extensions=suffix if suffix is not None else [],
-                                             initial_directory=str(pathlib.Path.home() / "Downloads"),
-                                             )
+        files = await file_picker.pick_files(
+            allow_multiple=False,
+            dialog_title=attr_name.removeprefix("user_"),
+            file_type=ft.FilePickerFileType.CUSTOM if suffix is not None else ft.FilePickerFileType.ANY,
+            allowed_extensions=suffix if suffix is not None else [],
+            initial_directory=str(pathlib.Path.home() / "Downloads"),
+        )
         if files is not None and len(files) > 0:
             current_file_path = getattr(self.module, attr_name)
             current_file_path.path = files[0].path

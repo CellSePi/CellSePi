@@ -26,7 +26,7 @@ class ImageSegmentationModule(Module):
         self.user_Segmentation_Channel: str = "2"
         self.user_Diameter: float = 125.00
         self.limit_user_Diameter: Limit = Limit(min_val=0.00)
-        self.user_mask_suffix: str = "_seg"
+        self.user_Mask_Suffix: str = "_seg"
         self.user_Overwrite_Existing_Masks: bool = False
         self.on_change_user_Model_Type = self.update_model_path_activation
 
@@ -60,7 +60,7 @@ class ImageSegmentationModule(Module):
             BatchImageSegmentation(
                 segmentation_channel=self.user_Segmentation_Channel,
                 diameter=self.user_Diameter,
-                suffix=self.user_mask_suffix
+                suffix=self.user_Mask_Suffix
             ).run(
                 self.event_manager,
                 self.inputs.image_paths.data,
