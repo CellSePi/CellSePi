@@ -22,7 +22,7 @@ class ReadFiles(Module):
             OutputPort("image_paths", dict),
         )
         first_enum_member = list(FileSourceFileType)[0]
-        self.user_file_path: FilePath = FilePath(
+        self.user_File_Path: FilePath = FilePath(
             # path=str(pathlib.Path.home() / "Downloads"),
             suffix=first_enum_member.value.extensions
         )
@@ -34,14 +34,14 @@ class ReadFiles(Module):
         self.update_suffix()
 
     def update_suffix(self):
-        self.user_file_path.suffix = self.user_File_Type.value.extensions
+        self.user_File_Path.suffix = self.user_File_Type.value.extensions
         self._settings.update()
 
     def run(self):
         overwrite = True if self.user_Overwrite == Overwrite.ALWAYS else False
 
         working_directory = DirectoryCard().select_directory(
-            path=self.user_file_path.path,
+            path=self.user_File_Path.path,
             file_type=self.user_File_Type.value.ref,
             event_manager=self.event_manager,
             overwrite=overwrite,
