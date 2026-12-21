@@ -19,11 +19,11 @@
 ```python
 def __init__(self, module_id=None):
     super().__init__(module_id)
-    self.user_threshold: float      = 0.5
-    self.user_mask_suffix: str      = "_seg"
-    self.user_invert: bool          = False
-    self.user_model: ModelType      = ModelType.CUSTOM
-    self.user_file: FilePath        = FilePath("", suffix=[".tif"])
+    self.user_Threshold: float = 0.5
+    self.user_Mask_Suffix: str = "_seg"
+    self.user_invert: bool = False
+    self.user_model: ModelType = ModelType.CUSTOM
+    self.user_file: FilePath = FilePath("", suffix=[".tif"])
     self.user_output_dir: DirectoryPath = DirectoryPath("")
 ```
 
@@ -61,13 +61,13 @@ def __init__(self, module_id=None):
 ## Limits
 
 !!! warning
-    The `limit_` name must exactly match the `user_` name with the prefix swapped. `user_threshold` → `limit_user_threshold`.
+    The `limit_` name must exactly match the `user_` name with the prefix swapped. `user_Threshold` → `limit_user_Threshold`.
 
 Add a matching `limit_` attribute to constrain numeric inputs:
 
 ```python
-self.user_threshold: float = 0.5
-self.limit_user_threshold = Limit(min_val=0.0, max_val=1.0)
+self.user_Threshold: float = 0.5
+self.limit_user_Threshold = Limit(min_val=0.0, max_val=1.0)
 
 self.user_count: int = 5
 self.limit_user_count = Limit(min_val=1, max_val=100)
@@ -119,23 +119,25 @@ You can access the generated Flet controls using the `ref_user_` prefix and mani
 ```python
 def __init__(self, module_id=None):
     super().__init__(module_id)
-    self.user_use_threshold: bool = False
-    self.user_threshold: float = 355.0
-    
+    self.user_Use_Threshold: bool = False
+    self.user_Threshold: float = 355.0
+
     # Link the auto-generated callback
-    self.on_change_user_use_threshold = self.update_disable_threshold
+    self.on_change_user_Use_Threshold = self.update_disable_threshold
+
 
 def settings_init(self):
     # Set the initial GUI state when the settings overlay is opened
     self.update_disable_threshold()
 
+
 def update_disable_threshold(self):
     # Access the auto-generated control via self.ref_user_<name>.current
-    if self.user_use_threshold:
+    if self.user_Use_Threshold:
         self.ref_user_threshold.current.disabled = False
     else:
         self.ref_user_threshold.current.disabled = True
-    
+
     # Force the GUI to visually update
     self._settings.update()
 ```

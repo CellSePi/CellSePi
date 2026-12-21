@@ -28,26 +28,26 @@ class ImageReadoutModule(Module):
 
         timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
 
-        self.user_export_directory_path: DirectoryPath = DirectoryPath(str(export_directory()))
-        self.user_export_file_name: str = f"fluorescence_readout_{timestamp}"
-        self.user_export_file_type: ExportFileType = ExportFileType.EXCEL
-        self.user_segmentation_channel: str = "2"
-        self.user_channel_prefix: str = "c"
+        self.user_Export_Directory_Path: DirectoryPath = DirectoryPath(str(export_directory()))
+        self.user_Export_File_Name: str = f"fluorescence_readout_{timestamp}"
+        self.user_Export_File_Type: ExportFileType = ExportFileType.EXCEL
+        self.user_Segmentation_Channel: str = "2"
+        self.user_Channel_Prefix: str = "c"
 
     def run(self):
         path_with_new_suffix = pathlib.Path(
-            pathlib.Path(self.user_export_directory_path.path) / self.user_export_file_name
-        ).with_suffix(self.user_export_file_type.value.extension)
+            pathlib.Path(self.user_Export_Directory_Path.path) / self.user_Export_File_Name
+        ).with_suffix(self.user_Export_File_Type.value.extension)
 
         path_with_new_suffix.parent.mkdir(parents=True, exist_ok=True)
 
         image_readout = BatchImageReadout(
             self.inputs.image_paths.data,
             self.inputs.mask_paths.data,
-            self.user_export_file_type,
+            self.user_Export_File_Type,
             path_with_new_suffix,
-            self.user_segmentation_channel,
-            self.user_channel_prefix,
+            self.user_Segmentation_Channel,
+            self.user_Channel_Prefix,
             True
         )
         readout_table = image_readout.run(self.event_manager)

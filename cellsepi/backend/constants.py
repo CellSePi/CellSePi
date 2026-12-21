@@ -56,7 +56,7 @@ class FileType(Enum):
 
         return ", ".join(formatted_extension[:-1]) + " or " + formatted_extension[-1]
 
-class OverWrite(Enum):
+class Overwrite(Enum):
     ALWAYS = auto()
     NEVER = auto()
 

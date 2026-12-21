@@ -30,7 +30,7 @@ class MaskOperations(Module):
         self.outputs = OutputPorts(
             InputPort("mask_paths", dict),
         )
-        self.user_operation: MaskOperation = MaskOperation.DIFFERENCE
+        self.user_Operation: MaskOperation = MaskOperation.DIFFERENCE
         self.user_Mask_Channel_A: int = 1
         self.user_Mask_Channel_B: int = 2
 
@@ -79,15 +79,15 @@ class MaskOperations(Module):
             mask_B = np.load(mask_B_path, allow_pickle=True).item()
             # mask_B = mask_B_data["masks"].astype(np.uint16)
 
-            if self.user_operation == MaskOperation.DIFFERENCE:
+            if self.user_Operation == MaskOperation.DIFFERENCE:
                 suffix = "_diff"
                 new_mask = substract_masks(mask_A, mask_B)
 
-            elif self.user_operation == MaskOperation.UNION:
+            elif self.user_Operation == MaskOperation.UNION:
                 suffix = "_union"
                 new_mask = unite_masks(mask_A, mask_B)
 
-            elif self.user_operation == MaskOperation.INTERSECTION:
+            elif self.user_Operation == MaskOperation.INTERSECTION:
                 suffix = "_intersection"
                 new_mask = intersect_masks(mask_A, mask_B)
 

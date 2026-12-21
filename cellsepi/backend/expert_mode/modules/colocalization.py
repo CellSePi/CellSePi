@@ -60,8 +60,8 @@ class Colocalization(Module):
         self.user_Cytoplasm_Mask_Channel: int = 1
         self.user_Nuclei_Mask_Channel: int = 2
 
-        self.user_Colocalization_Radius_X_and_Y: int = 5
-        self.user_Colocalization_Radius_Z: int = 1
+        self.user_Colocalization_Radius_X_and_Y_px: int = 5
+        self.user_Colocalization_Radius_Z_px: int = 1
 
         # timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
         #
@@ -248,8 +248,8 @@ class Colocalization(Module):
                 ta = time.time()
                 colocalization_table = colocalize_spots(
                     spot_table,
-                    max_xy_radius=self.user_Colocalization_Radius_X_and_Y,
-                    max_z_radius=self.user_Colocalization_Radius_Z
+                    max_xy_radius=self.user_Colocalization_Radius_X_and_Y_px,
+                    max_z_radius=self.user_Colocalization_Radius_Z_px
                 )
                 tb = time.time()
                 print(f"Colocalization took {tb - ta} seconds")
