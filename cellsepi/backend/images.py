@@ -131,7 +131,7 @@ class BatchImageSegmentation(Notifier):
             "model_type_str": model_type,
             "segmentation_channel": self.segmentation_channel,
             "diameter": self.diameter,
-            "module_directory": str(module_directory),
+            "module_directory": None if module_directory is None else str(module_directory),
             "suffix": self.suffix,
             "gpu_flag": self.GPU,
             "delete_small_masks": settings_manager.settings.segmentation.delete_small_masks,
