@@ -9,6 +9,13 @@ from backend.fluorescence import BatchImageReadout
 from backend.expert_mode.module import *
 
 
+class MaskType(str, Enum):
+    CYTOPLASM = "Cytoplasm"
+    NUCLEI = "Nuclei"
+    SPOT = "Spot"
+    CUSTOM = "CUSTOM"
+
+
 class ImageReadoutModule(Module):
     _gui_config = ModuleGuiConfig("ImageReadout",
                                   Categories.OUTPUTS,
@@ -28,6 +35,8 @@ class ImageReadoutModule(Module):
 
         timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
 
+        self.user_Mask_Type: MaskType = MaskType.CUSTOM
+        self.user_Custom_Mask_Type: str = ""
         self.user_Export_Directory_Path: DirectoryPath = DirectoryPath(str(export_directory()))
         self.user_Export_File_Name: str = f"fluorescence_readout_{timestamp}"
         self.user_Export_File_Type: ExportFileType = ExportFileType.EXCEL
@@ -41,11 +50,14 @@ class ImageReadoutModule(Module):
 
         path_with_new_suffix.parent.mkdir(parents=True, exist_ok=True)
 
+        mask_type = self.user_Custom_Mask_Type if self.user_Mask_Type == MaskType.CUSTOM else self.user_Mask_Type.value
+
         image_readout = BatchImageReadout(
             self.inputs.image_paths.data,
             self.inputs.mask_paths.data,
             self.user_Export_File_Type,
             path_with_new_suffix,
+            mask_type,
             self.user_Segmentation_Channel,
             self.user_Channel_Prefix,
             True

@@ -259,7 +259,8 @@ class Colocalization(Module):
         # self.outputs.spot_table.data = spot_table
         # self.outputs.colocalization_table.data = colocalization_table
         self.event_manager.notify(
-            ProgressEvent(percent=100, process=f"Colocalization Operations: Finished\nTables exported."))
+            ProgressEvent(percent=100, process=f"Colocalization Operations: Finished\nTables exported.")
+        )
 
 
 def get_center(mask):
@@ -306,7 +307,7 @@ def process_cytoplasm(cytoplasm_mask, series, channel):
             continue
         c_mask = cytoplasm_mask_raw == mask_id
 
-        cytoplasm_id = get_cytoplasm_id(cytoplasm_id=cytoplasm_id, series=series, channel=channel, mask_id=mask_id)
+        cytoplasm_id = get_cytoplasm_id(series=series, channel=channel, mask_id=mask_id)
 
         center = get_center(c_mask)
         radius = get_XY_radius(c_mask)

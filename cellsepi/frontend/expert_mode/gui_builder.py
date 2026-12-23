@@ -421,7 +421,7 @@ class Builder:
             self.progress_text.value = f"{current}/{total}"
         else:
             self.progress_pipeline.value = (
-                        current / self.pipeline_gui.module_count) if self.pipeline_gui.module_count > 0 else 0
+                    current / self.pipeline_gui.module_count) if self.pipeline_gui.module_count > 0 else 0
             self.progress_text.value = f"{current}/{self.pipeline_gui.module_count}"
         self.progress_text.update()
         self.progress_pipeline.update()
@@ -687,15 +687,25 @@ class Builder:
         """
         Setup all the GUI elements.
         """
-        canvas = ft.Stack([self.help_text, ft.Container(
-            content=self.pipeline_gui,
-            width=CANVAS_WIDTH,
-            height=CANVAS_HEIGHT,
-            bgcolor=ft.Colors.TRANSPARENT,
-        )], expand=True)
+        canvas = ft.Stack(
+            [
+                self.help_text,
+                ft.Container(
+                    content=self.pipeline_gui,
+                    width=CANVAS_WIDTH,
+                    height=CANVAS_HEIGHT,
+                    bgcolor=ft.Colors.TRANSPARENT,
+                )
+            ],
+            expand=True
+        )
 
-        self.interactive_view = FletExtendedInteractiveViewer(content=canvas, constrained=False, scale_enabled=False,
-                                                              expand=True)
+        self.interactive_view = FletExtendedInteractiveViewer(
+            content=canvas,
+            constrained=False,
+            scale_enabled=False,
+            expand=True
+        )
 
         def on_resize(e):
             """

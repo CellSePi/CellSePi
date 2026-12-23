@@ -32,7 +32,7 @@ class BatchImageSegmentation(Notifier):
                  segmentation_channel: str = "",
                  diameter: float = 125.0,
                  suffix: str = "_seg",
-                 active_learning : bool = False,):
+                 active_learning: bool = False, ):
 
         if gui is not None:
             super().__init__()
@@ -89,7 +89,7 @@ class BatchImageSegmentation(Notifier):
             model_type=None,
             module_directory=None,
             cancel_event=None,
-            active_learning = False
+            active_learning=False
             ):
         """
         Applies the segmentation model to every image and stores the resulting masks.
@@ -107,7 +107,6 @@ class BatchImageSegmentation(Notifier):
             else:
                 self.mask_paths = mask_paths
                 model_type = model_type.value.name
-
 
             n_images = len(image_paths)
             current_done_count = sum(
@@ -139,7 +138,7 @@ class BatchImageSegmentation(Notifier):
             "eval_without_flow_thresh": settings_manager.settings.segmentation.eval_without_flow_threshold,
             "flow_threshold": settings_manager.settings.segmentation.flow_threshold,
             "rescale_settings": settings_manager.settings.performance.segmentation_downscaling.model_dump(mode="json"),
-            "active_learning" : active_learning
+            "active_learning": active_learning
         }
 
         cmd = get_multi_worker_command()
@@ -254,6 +253,7 @@ class BatchImageReadout(Notifier):
                  export_file_type: ExportFileType,
                  file_path: pathlib.Path,
                  segmentation_channel,
+                 mask_type: str = None,
                  channel_prefix="c",
                  module: bool = False
                  ):
@@ -262,6 +262,7 @@ class BatchImageReadout(Notifier):
 
         self.image_paths = image_paths
         self.mask_paths = mask_paths
+        self.mask_type = mask_type
         self.export_file_type = export_file_type
         self.file_path = file_path
         self.segmentation_channel = segmentation_channel
@@ -284,6 +285,8 @@ class BatchImageReadout(Notifier):
 
         row_entries = []
 
+        prefix = f"{self.mask_type} " if self.mask_type is not None else ""
+
         for iN, image_id in enumerate(image_paths):
 
             # 1. Check if Image has Mask in mask_paths
@@ -301,12 +304,20 @@ class BatchImageReadout(Notifier):
             cell_ids = np.unique(mask)
             if len(cell_ids) == 1:
                 if event_manager is None:
-                    kwargs = {"progress": str(int((iN + 1) / n_images * 100)) + "%",
-                              "current_image": {"image_id": image_id}}
+                    kwargs = {
+                        "progress": str(int((iN + 1) / n_images * 100)) + "%",
+                        "current_image": {
+                            "image_id": image_id
+                        }
+                    }
                     self._call_update_listeners(**kwargs)
                 else:
-                    event_manager.notify(ProgressEvent(percent=int((iN + 1) / n_images * 100),
-                                                       process=f"Readout Images: {iN + 1}/{n_images} (Latest Image: {image_id})"))
+                    event_manager.notify(
+                        ProgressEvent(
+                            percent=int((iN + 1) / n_images * 100),
+                            process=f"Readout Images: {iN + 1}/{n_images} (Latest Image: {image_id})"
+                        )
+                    )
                 continue
             cell_ids = cell_ids[1:]
 
@@ -315,9 +326,11 @@ class BatchImageReadout(Notifier):
 
             cur_row_entries = [None] * len(cell_ids)
             for iX, cell_id in enumerate(cell_ids):
-                data_entry = {"image_id": image_id,
-                              "id": cell_id,
-                              "seg_channel": segmentation_channel, }
+                data_entry = {
+                    f"{prefix}ID": image_id,
+                    f"{prefix}Nr": cell_id,
+                    "seg_channel": segmentation_channel,
+                }
                 for channel_id in channels:
                     channel_name = self._channel_name(channel_id)
                     data_entry[channel_name] = None
@@ -344,18 +357,23 @@ class BatchImageReadout(Notifier):
             row_entries += cur_row_entries
 
             if event_manager is None:
-                kwargs = {"progress": str(int((iN + 1) / n_images * 100)) + "%",
-                          "current_image": {"image_id": image_id}}
+                kwargs = {
+                    "progress": str(int((iN + 1) / n_images * 100)) + "%",
+                    "current_image": {"image_id": image_id}
+                }
                 self._call_update_listeners(**kwargs)
             else:
-                event_manager.notify(ProgressEvent(percent=int((iN + 1) / n_images * 100),
-                                                   process=f"Readout Images: {iN + 1}/{n_images} (Latest Image: {image_id})"))
+                event_manager.notify(
+                    ProgressEvent(
+                        percent=int((iN + 1) / n_images * 100),
+                        process=f"Readout Images: {iN + 1}/{n_images} (Latest Image: {image_id})"
+                    )
+                )
 
         readout_path = self.file_path
         df = pd.DataFrame(row_entries)
 
         export_dataframe(df, readout_path, self.export_file_type)
-
 
         if event_manager is None:
             kwargs = {}
