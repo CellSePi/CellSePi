@@ -12,7 +12,7 @@ from backend.worker_util import get_multi_worker_command, get_worker_env
 from frontend.gui_directory import format_directory_path, copy_to_clipboard
 
 
-def create_terminal_text(text, is_bold=False,color=None):
+def create_terminal_text(text, is_bold=False, color=None):
     return ft.Text(
         text,
         size=12,
@@ -20,6 +20,7 @@ def create_terminal_text(text, is_bold=False,color=None):
         font_family="Cascadia Code",
         weight=ft.FontWeight.BOLD if is_bold else ft.FontWeight.NORMAL,
     )
+
 
 class Training(ft.Container):
 
@@ -62,7 +63,7 @@ class Training(ft.Container):
             content="Cancel",
             icon=ft.Icons.CANCEL,
             icon_color=ERROR_COLOR,
-            color= ERROR_COLOR,
+            color=ERROR_COLOR,
             tooltip="Cancel the running training",
             disabled=True,
             visible=False,
@@ -83,9 +84,16 @@ class Training(ft.Container):
         self.progress_bar_text = ft.Text("")
         self.model_directory = self.gui.csp.models_dir
         self._cancel_now = False
-        self.terminal_list = ft.ListView(expand=True, spacing=2,scroll=ft.ScrollMode.ALWAYS, auto_scroll=True)
+        self.terminal_list = ft.ListView(
+            expand=True,
+            spacing=2,
+            scroll=ft.ScrollMode.ALWAYS,
+            auto_scroll=True
+        )
         self.terminal_container = ft.Container(
-            content=ft.SelectionArea(content=self.terminal_list),
+            content=ft.SelectionArea(
+                content=self.terminal_list
+            ),
             height=200,
             ink=True,
             bgcolor=ft.Colors.SURFACE_CONTAINER_LOWEST,
@@ -121,32 +129,60 @@ class Training(ft.Container):
                 e (ft.FilePicker): pseudo Event, indicating the event structure
             """
             files = await ft.FilePicker().pick_files(
-                                                     dialog_title="Select model",
-                                                     allow_multiple=False,
-                                                     initial_directory=str(pathlib.Path(self.model_directory))
-                                                     )
+                dialog_title="Select model",
+                allow_multiple=False,
+                initial_directory=str(pathlib.Path(self.model_directory))
+            )
 
             if files is None or len(files) == 0:
                 # case: no model selected
                 pass
             elif files[0].path is not None:
                 self.gui.csp.re_train_model_path = files[0].path
-                self.field_model_name.value = files[0].name
+                self.field_retrain_model_name.value = files[0].name
                 self.re_train_model_name = files[0].name
-                self.field_model_name.color = MAIN_COLOR
+                self.field_retrain_model_name.color = MAIN_COLOR
                 self.gui.page.update()
+
+        self.field_retrain_model_name = ft.TextField(
+            label="Pre-Trained Model Name",
+            value=None,
+            border_color=self.color,
+            # on_blur=lambda e: self.changed_input("pre_trained", e),
+            disabled=True,
+        )
 
         self.re_train_model_chooser = ft.IconButton(
             icon=ft.Icons.UPLOAD_FILE,
             tooltip="Select model to retrain",
             on_click=lambda e: e.page.run_task(pick_model_result, e),
-            disabled=True
+            disabled=False
         )
-        self.field_model_name = ft.TextField(label="Model Name", value=self.model_name, border_color=self.color,
-                                             on_blur=lambda e: self.changed_input("model_name", e))
-        self.model_stack = ft.Stack([self.field_model_name, self.re_train_model_chooser],
-                                    alignment=ft.Alignment.TOP_RIGHT)
-        self.field_model = ft.Row([self.model_dropdown, self.model_stack])
+
+        self.re_train_model_chooser_stack = ft.Stack(
+            [
+                self.field_retrain_model_name,
+                self.re_train_model_chooser
+            ]
+            ,
+            alignment=ft.Alignment.TOP_RIGHT
+        )
+        self.re_train_model_chooser_stack.visible = False
+
+        self.field_model_name = ft.TextField(
+            label="Model Name",
+            value=self.model_name,
+            border_color=self.color,
+            on_blur=lambda e: self.changed_input("model_name", e)
+        )
+
+        self.field_model = ft.Row(
+            [
+                self.model_dropdown,
+                self.re_train_model_chooser_stack,
+                self.field_model_name,
+            ]
+        )
         # New field for custom model input, visible only if "custom" is selected
         self.field_custom_model = ft.TextField(label="Custom Model", value="", border_color=self.color, visible=False,
                                                on_blur=lambda e: self.changed_input("custom_model", e))
@@ -163,7 +199,7 @@ class Training(ft.Container):
                                      input_filter=ft.InputFilter(allow=True, regex_string=FILTER_SCIENTIFIC_FLOAT,
                                                                  replacement_string=""),
                                      on_blur=lambda e: self.changed_input("learning_rate", e), expand=True)
-        self.field_diameter = ft.TextField(label="Diameter", value=None, border_color=self.color,disabled=True,
+        self.field_diameter = ft.TextField(label="Diameter", value=None, border_color=self.color, disabled=True,
                                            input_filter=ft.InputFilter(allow=True, regex_string=FILTER_FLOAT,
                                                                        replacement_string=""),
                                            on_blur=lambda e: self.changed_input("diameter", e), expand=True)
@@ -195,9 +231,10 @@ class Training(ft.Container):
         """
         Choosing a model to retrain.
         """
-        self.field_model_name.disabled = self.re_train_model.value
+        # self.field_model_name.disabled = self.re_train_model.value
         if self.re_train_model.value is True:
-            self.re_train_model_chooser.disabled = False
+            # self.re_train_model_chooser.disabled = False
+            self.re_train_model_chooser_stack.visible = True
             self.field_diameter.disabled = True
             self.field_diameter.value = None
             self.model_dropdown.visible = False
@@ -207,7 +244,8 @@ class Training(ft.Container):
             else:
                 self.field_model_name.value = None
         else:
-            self.re_train_model_chooser.disabled = True
+            # self.re_train_model_chooser.disabled = True
+            self.re_train_model_chooser_stack.visible = False
             if self.model == "Cellpose SAM" or self.model == "Cellpose SAM v2" or self.model == "Cellpose DINO" or self.model == "Cellpose Small DINO":
                 self.field_diameter.disabled = True
                 self.field_diameter.value = None
@@ -370,9 +408,13 @@ class Training(ft.Container):
             [
                 ft.Container(content=ft.Row([self.progress_ring, self.progress_bar_text]), padding=5),
                 ft.Container(
-                    content=ft.Row([self.start_button,
-                                    self.cancel_button
-                                    ]), padding=5),
+                    content=ft.Row(
+                        [
+                            self.start_button,
+                            self.cancel_button
+                        ]
+                    ), padding=5
+                ),
             ], alignment=ft.MainAxisAlignment.SPACE_BETWEEN
         )
         test_container = ft.Container(
@@ -386,8 +428,8 @@ class Training(ft.Container):
 
         progress_card = ft.Card(
             content=ft.Column(
-                    [test_container,self.terminal_container,]
-                ),
+                [test_container, self.terminal_container, ]
+            ),
             expand=True
         )
 
@@ -422,6 +464,16 @@ class Training(ft.Container):
         mask_filter = f"{self.gui.csp.config.get_mask_suffix()}.npy"
         sgd_value = True if self.re_train_model.value else False
         model_type_str = self.model_dropdown.value
+
+        pretrained_path = str(self.gui.csp.re_train_model_path) if self.re_train_model.value else None
+        if self.re_train_model.value:
+            path = pathlib.Path(pretrained_path)
+            if not path.exists():
+                # self.gui.show_error("Pre-trained model path does not exist.")
+                self.gui.error_manager.show_without_button(f"Pre-trained model path {path} does not exist.")
+                await self.finish_training()
+                return
+
         config = {
             "model_type_str": model_type_str,
             "working_dir": str(self.gui.csp.working_directory),
@@ -454,7 +506,7 @@ class Training(ft.Container):
         )
         self.gui.page.run_thread(self.stdout_listener)
 
-    async def update_terminal(self,msg):
+    async def update_terminal(self, msg):
         if msg["type"] == "error":
             if not msg["error_trace"]:
                 self.gui.error_manager.show_without_button(msg["text"])
@@ -580,7 +632,7 @@ class Training(ft.Container):
         if self.epoch_bar_control in self.terminal_list.controls:
             self.terminal_list.controls.remove(self.epoch_bar_control)
 
-        self.epoch_bar_control = create_terminal_text(bar_text,color=SUCCESS_COLOR, is_bold=True)
+        self.epoch_bar_control = create_terminal_text(bar_text, color=SUCCESS_COLOR, is_bold=True)
 
         self.terminal_list.controls.append(create_terminal_text(text))
         self.terminal_list.controls.append(self.epoch_bar_control)
@@ -613,16 +665,16 @@ class Training(ft.Container):
             self.last_tqdm_control = None
 
     def training_finished_terminal(self):
-            self.terminal_list.controls.append(
-                create_terminal_text(">>> Training finished.",is_bold=True, color=SUCCESS_COLOR)
-            )
-            self.terminal_list.update()
+        self.terminal_list.controls.append(
+            create_terminal_text(">>> Training finished.", is_bold=True, color=SUCCESS_COLOR)
+        )
+        self.terminal_list.update()
 
-    def training_error_terminal(self,msg):
-            self.terminal_list.controls.append(
-                create_terminal_text(f">>> {msg}",is_bold=True, color=ERROR_COLOR)
-            )
-            self.terminal_list.update()
+    def training_error_terminal(self, msg):
+        self.terminal_list.controls.append(
+            create_terminal_text(f">>> {msg}", is_bold=True, color=ERROR_COLOR)
+        )
+        self.terminal_list.update()
 
     def disable_switch_environment(self):
         self.switch_icon.color = ft.Colors.GREY_400
