@@ -1,22 +1,21 @@
 import base64
-
-import pickle
-
-import subprocess
 import json
 import os
 import pathlib
+import pickle
+import subprocess
 import threading
-import pandas as pd
+
 import numpy as np
+import pandas as pd
 
 from backend.constants import ExportFileType
-from backend.data_util import load_image_to_numpy, export_dataframe_to_pdf, export_dataframe
-from backend.error_manager import ErrorManager
+from backend.data_util import load_image_to_numpy, export_dataframe
 from backend.expert_mode.event_manager import EventManager
 from backend.expert_mode.listener import ProgressEvent
 from backend.notifier import Notifier
 from backend.settings import SettingsManager
+from backend.utils import identify_element_and_get_id, MaskType
 from backend.worker_util import get_multi_worker_command, get_worker_env
 
 
@@ -253,7 +252,7 @@ class BatchImageReadout(Notifier):
                  export_file_type: ExportFileType,
                  file_path: pathlib.Path,
                  segmentation_channel,
-                 mask_type: str = None,
+                 mask_type=None,
                  channel_prefix="c",
                  module: bool = False
                  ):
@@ -285,7 +284,14 @@ class BatchImageReadout(Notifier):
 
         row_entries = []
 
-        prefix = f"{self.mask_type} " if self.mask_type is not None else ""
+        prefix = ""
+        if self.mask_type is not None:
+            if isinstance(self.mask_type, MaskType):
+                prefix = f"{self.mask_type.value} "
+            elif isinstance(self.mask_type, str):
+                prefix = f"{self.mask_type} "
+            else:
+                raise ValueError(f"Invalid mask type: {self.mask_type}")
 
         for iN, image_id in enumerate(image_paths):
 
@@ -327,9 +333,15 @@ class BatchImageReadout(Notifier):
             cur_row_entries = [None] * len(cell_ids)
             for iX, cell_id in enumerate(cell_ids):
                 data_entry = {
-                    f"{prefix}ID": image_id,
+                    f"{prefix}ID": identify_element_and_get_id(
+                        series=image_id,
+                        channel=segmentation_channel,
+                        mask_id=cell_id,
+                        mask_type=self.mask_type
+                    ),
+                    f"Series": image_id,
+                    "Channel": segmentation_channel,
                     f"{prefix}Nr": cell_id,
-                    "seg_channel": segmentation_channel,
                 }
                 for channel_id in channels:
                     channel_name = self._channel_name(channel_id)

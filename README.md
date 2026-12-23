@@ -378,7 +378,7 @@ A web build can be run on Linux, macOS, or Windows:
 flet build web
 ```
 
-### Troubhleshooting
+### Troubleshooting
 If a build fails with an import error for a dependency, remove the previous build output and try again:
 
 ```bash

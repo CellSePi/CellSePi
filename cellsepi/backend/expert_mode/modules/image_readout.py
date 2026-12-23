@@ -1,19 +1,12 @@
-from datetime import datetime
 import pathlib
+from datetime import datetime
 
 import pandas as pd
-from poetry.console.commands import self
 
-from backend.constants import ExportFileType, APP_DIR, downloads_directory, export_directory
-from backend.fluorescence import BatchImageReadout
+from backend.constants import ExportFileType, export_directory
 from backend.expert_mode.module import *
-
-
-class MaskType(str, Enum):
-    CYTOPLASM = "Cytoplasm"
-    NUCLEI = "Nuclei"
-    SPOT = "Spot"
-    CUSTOM = "CUSTOM"
+from backend.fluorescence import BatchImageReadout
+from backend.utils import MaskType
 
 
 class ImageReadoutModule(Module):
@@ -50,17 +43,17 @@ class ImageReadoutModule(Module):
 
         path_with_new_suffix.parent.mkdir(parents=True, exist_ok=True)
 
-        mask_type = self.user_Custom_Mask_Type if self.user_Mask_Type == MaskType.CUSTOM else self.user_Mask_Type.value
+        mask_type = self.user_Custom_Mask_Type if self.user_Mask_Type == MaskType.CUSTOM else self.user_Mask_Type
 
         image_readout = BatchImageReadout(
             self.inputs.image_paths.data,
             self.inputs.mask_paths.data,
             self.user_Export_File_Type,
             path_with_new_suffix,
-            mask_type,
-            self.user_Segmentation_Channel,
-            self.user_Channel_Prefix,
-            True
+            segmentation_channel=self.user_Segmentation_Channel,
+            mask_type=mask_type,
+            channel_prefix=self.user_Channel_Prefix,
+            module=True
         )
         readout_table = image_readout.run(self.event_manager)
 
