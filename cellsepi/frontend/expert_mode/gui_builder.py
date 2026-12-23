@@ -181,21 +181,39 @@ class Builder:
                                                   shape=ft.RoundedRectangleBorder(radius=12), ),
                                               tooltip="Show zoom menu\n[Ctrl + M]", hover_color=ft.Colors.WHITE12)
 
-        self.right_tools = ft.Container(ft.Container(ft.Column(
-            [
-                self.zoom_menu_button,
-            ], tight=True, spacing=2
-        ), bgcolor=MENU_COLOR, expand=True
-        ), bgcolor=ft.Colors.TRANSPARENT, border_radius=ft.BorderRadius.all(10),
-            bottom=BOTTOM_SPACING, right=SPACING_X + 10, width=40, blur=10)
+        self.right_tools = ft.Container(
+            ft.Container(
+                ft.Column(
+                    [
+                        self.zoom_menu_button,
+                    ],
+                    tight=True,
+                    spacing=2
+                ),
+                bgcolor=MENU_COLOR,
+                expand=True
+            ),
+            bgcolor=ft.Colors.TRANSPARENT,
+            border_radius=ft.BorderRadius.all(10),
+            bottom=BOTTOM_SPACING,
+            right=SPACING_X + 10,
+            width=40,
+            blur=10
+        )
 
         self.interactive_view = None
         self.zoom_menu = ft.Container(ft.Container(ft.Row(
             [
-                ft.IconButton(icon=ft.Icons.ZOOM_IN, icon_color=MAIN_ACTIVE_COLOR,
-                              style=ft.ButtonStyle(
-                                  shape=ft.RoundedRectangleBorder(radius=12), ), on_click=self.zoom_in,
-                              tooltip="Zoom in\n[Ctrl + .]", hover_color=ft.Colors.WHITE12),
+                ft.IconButton(
+                    icon=ft.Icons.ZOOM_IN,
+                    icon_color=MAIN_ACTIVE_COLOR,
+                    style=ft.ButtonStyle(
+                        shape=ft.RoundedRectangleBorder(radius=12),
+                    ),
+                    on_click=self.zoom_in,
+                    tooltip="Zoom in\n[Ctrl + .]",
+                    hover_color=ft.Colors.WHITE12
+                ),
                 ft.IconButton(icon=ft.Icons.ZOOM_OUT, icon_color=MAIN_ACTIVE_COLOR,
                               style=ft.ButtonStyle(
                                   shape=ft.RoundedRectangleBorder(radius=12), ), on_click=self.zoom_out,
