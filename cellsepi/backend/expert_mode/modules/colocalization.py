@@ -17,10 +17,7 @@ from backend.data_util import export_dataframe_to_pdf, export_dataframe
 from backend.expert_mode.listener import ProgressEvent
 from backend.expert_mode.module import *
 from backend.expert_mode.pipeline_manager import PipelineRunningException
-
-cytoplasm_id_prefix = "C"
-nuclei_id_prefix = "N"
-spot_id_prefix = "S"
+from backend.utils import get_nuclei_id, get_spot_id, get_cytoplasm_id
 
 
 class Colocalization(Module):
@@ -215,7 +212,7 @@ class Colocalization(Module):
             print(f"{key}: {np.sum(durations[key])} seconds")
 
         export_directory = pathlib.Path(
-                self.user_Export_Directory_Path.path
+            self.user_Export_Directory_Path.path
         )
         export_directory.mkdir(parents=True, exist_ok=True)
 
@@ -261,7 +258,8 @@ class Colocalization(Module):
         # self.outputs.nuclei_table.data = nuclei_table
         # self.outputs.spot_table.data = spot_table
         # self.outputs.colocalization_table.data = colocalization_table
-        self.event_manager.notify(ProgressEvent(percent=100, process=f"Colocalization Operations: Finished\nTables exported."))
+        self.event_manager.notify(
+            ProgressEvent(percent=100, process=f"Colocalization Operations: Finished\nTables exported."))
 
 
 def get_center(mask):
@@ -308,7 +306,7 @@ def process_cytoplasm(cytoplasm_mask, series, channel):
             continue
         c_mask = cytoplasm_mask_raw == mask_id
 
-        cytoplasm_id = f"{cytoplasm_id_prefix}-{series}-{channel}-{mask_id}"
+        cytoplasm_id = get_cytoplasm_id(cytoplasm_id=cytoplasm_id, series=series, channel=channel, mask_id=mask_id)
 
         center = get_center(c_mask)
         radius = get_XY_radius(c_mask)
@@ -346,7 +344,7 @@ def process_nuclei(nuclei_mask, series, channel, cytoplasm_mask=None, cur_cytopl
             continue
         n_mask = nuclei_mask_raw == mask_id
 
-        nucleus_id = f"{nuclei_id_prefix}-{series}-{channel}-{mask_id}"
+        nucleus_id = get_nuclei_id(series=series, channel=channel, mask_id=mask_id)
 
         center = get_center(n_mask)
         radius = get_XY_radius(n_mask)
@@ -364,7 +362,12 @@ def process_nuclei(nuclei_mask, series, channel, cytoplasm_mask=None, cur_cytopl
             overlap_fraction = max_overlap / volume
 
             if max_overlap_cytoplasm_id != 0 and overlap_fraction > 0.5:
-                cytoplasm_id = f"{cytoplasm_id_prefix}-{series}-{channel}-{max_overlap_cytoplasm_id}"
+                # f"{cytoplasm_id_prefix}-{series}-{channel}-{max_overlap_cytoplasm_id}"
+                cytoplasm_id = get_cytoplasm_id(
+                    series=series,
+                    channel=channel,
+                    mask_id=max_overlap_cytoplasm_id
+                )
                 # cytoplasm_nr = max_overlap_cytoplasm_id
                 cytoplasm_overlap = overlap_fraction
 
@@ -408,7 +411,11 @@ def process_spots(spot_mask, series, channel, cytoplasm_mask=None, nuclei_mask=N
             labels, counts = np.unique(c_mask[s_mask], return_counts=True)
             max_idx = np.argmax(counts)
             if labels[max_idx] != 0 and counts[max_idx] / volume > 0.5:
-                cytoplasm_id = f"{cytoplasm_id_prefix}-{series}-{cytoplasm_channel}-{labels[max_idx]}"
+                cytoplasm_id = get_cytoplasm_id(
+                    series=series,
+                    channel=channel,
+                    mask_id=max_idx
+                )
                 cytoplasm_overlap = counts[max_idx] / volume
 
         # Identify whether the spot is inside a nucleus
@@ -419,11 +426,11 @@ def process_spots(spot_mask, series, channel, cytoplasm_mask=None, nuclei_mask=N
             labels, counts = np.unique(n_mask[s_mask], return_counts=True)
             max_idx = np.argmax(counts)
             if labels[max_idx] != 0 and counts[max_idx] / volume > 0.5:
-                nucleus_id = f"{nuclei_id_prefix}-{series}-{nuclei_channel}-{labels[max_idx]}"
+                nucleus_id = get_nuclei_id(series=series, channel=channel, mask_id=mask_id)
                 nucleus_overlap = counts[max_idx] / volume
 
         prop_dict = {
-            "Spot ID": f"{spot_id_prefix}-{series}-{channel}-{mask_id}",
+            "Spot ID": get_spot_id(series=series, channel=channel, mask_id=mask_id),
             "Series": series,
             "Channel": channel,
             "Spot Nr": mask_id,
