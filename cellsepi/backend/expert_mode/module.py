@@ -42,11 +42,17 @@ class Categories(Enum):
         Red and green are reserved for pipeline status indicators
         and must not be used for new categories.
     """
-    INPUTS = ft.Colors.ORANGE
-    OUTPUTS = ft.Colors.LIGHT_BLUE
-    FILTERS = ft.Colors.PURPLE_ACCENT
-    MANUAL = ft.Colors.PINK
-    SEGMENTATION = ft.Colors.AMBER_ACCENT
+    # INPUTS = ft.Colors.ORANGE
+    # OUTPUTS = ft.Colors.LIGHT_BLUE
+    # FILTERS = ft.Colors.PURPLE_ACCENT
+    # MANUAL = ft.Colors.PINK
+    # SEGMENTATION = ft.Colors.AMBER_ACCENT
+
+    INPUTS = "#4C8EFF"
+    OUTPUTS = "#593CFF"
+    FILTERS = "#FF661A"
+    MANUAL = "#FF006A"
+    SEGMENTATION = "#FFA631"
 
 
 class ModuleGuiConfig:
