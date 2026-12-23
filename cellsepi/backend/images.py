@@ -31,17 +31,23 @@ class BatchImageSegmentation(Notifier):
                  gui=None,
                  segmentation_channel: str = "",
                  diameter: float = 125.0,
-                 suffix: str = "_seg"):
+                 suffix: str = "_seg",
+                 active_learning : bool = False,):
 
         if gui is not None:
             super().__init__()
             self.segmentation = segmentation
             self.segmentation_channel = None
             self.gui = gui
+            if active_learning:
+                self.diameter = diameter
+                self.suffix = suffix
+
         else:
             self.segmentation_channel = segmentation_channel
             self.diameter = diameter
             self.suffix = suffix
+            print("gui exists")
 
         self.masks_backup = {}
         self.prev_masks_exist = False
@@ -90,12 +96,19 @@ class BatchImageSegmentation(Notifier):
         """
         if event_manager is None:
             self.segmentation_channel = self.gui.csp.config.get_bf_channel()
-            self.diameter = self.gui.csp.config.get_diameter()
-            self.suffix = self.gui.csp.config.get_mask_suffix()
-            image_paths = self.gui.csp.image_paths
-            self.mask_paths = self.gui.csp.mask_paths
-            model_path = self.gui.csp.model_path
-            model_type = self.gui.csp.model_type.value.name
+
+            if not active_learning:
+                self.diameter = self.gui.csp.config.get_diameter()
+                self.suffix = self.gui.csp.config.get_mask_suffix()
+                image_paths = self.gui.csp.image_paths
+                self.mask_paths = self.gui.csp.mask_paths
+                model_path = self.gui.csp.model_path
+                model_type = self.gui.csp.model_type.value.name
+            else:
+                self.mask_paths = mask_paths
+                model_type = model_type.value.name
+
+
             n_images = len(image_paths)
             current_done_count = sum(
                 1 for img_id in self.mask_paths

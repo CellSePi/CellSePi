@@ -8,6 +8,7 @@ import os
 from backend.constants import ModelType, FILTER_INT, FILTER_SCIENTIFIC_FLOAT, FILTER_FLOAT, MAIN_COLOR, ERROR_COLOR, \
     SUCCESS_COLOR
 from backend.error_manager import ErrorManager
+from backend.settings import SettingsManager
 from backend.worker_util import get_multi_worker_command, get_worker_env
 from frontend.gui_directory import format_directory_path, copy_to_clipboard
 
@@ -221,13 +222,19 @@ class Training(ft.Container):
         self.gui.page.update()
 
     def go_to_training_environment(self, e):
-        # delete the content of the page and reset the reference to the page (reference get sometimes lost)
         self.gui.ref_training_environment.current.visible = True
         self.gui.ref_gallery_environment.current.visible = True
         self.gui.ref_builder_environment.current.visible = False
         self.gui.ref_seg_environment.current.visible = False
+        self.gui.ref_active_learning_environment.current.visible = False
+
+        # Falls Active Learning zuvor aktiv war: Directory zurücksetzen
+        self.gui.active_learning_directory_host.content = None
+        self.gui.normal_directory_host.content = self.gui.directory_panel
+
         self.page.title = "CellSePi"
         self.gui.page.update()
+
         self.text.value = "Exit Training"
         self.gui.ex_mode.text.value = "Go To Expert Mode"
 
@@ -422,6 +429,10 @@ class Training(ft.Container):
         mask_filter = f"{self.gui.csp.config.get_mask_suffix()}.npy"
         sgd_value = True if self.re_train_model.value else False
         model_type_str = self.model_dropdown.value
+
+
+        settings_manager = SettingsManager()
+
         config = {
             "model_type_str": model_type_str,
             "working_dir": str(self.gui.csp.working_directory),
@@ -434,7 +445,13 @@ class Training(ft.Container):
             "save_path": str(os.path.dirname(self.model_directory)),
             "gpu_flag": bool(self.gui.csp.gpu),
             "pretrained_path": str(self.gui.csp.re_train_model_path) if self.re_train_model.value else None,
-            "diameter": float(self.diameter) if self.diameter is not None else None
+            "diameter": float(self.diameter) if self.diameter is not None else None,
+            "standard aug":settings_manager.settings.data_augmentation.standard_augmentation,
+            "additional aug":settings_manager.settings.data_augmentation.additional_augmentation,
+            "brightness":settings_manager.settings.data_augmentation.brightness,
+            "contrast": settings_manager.settings.data_augmentation.contrast,
+            "noise": settings_manager.settings.data_augmentation.noise_std,
+
         }
 
         cmd = get_multi_worker_command()

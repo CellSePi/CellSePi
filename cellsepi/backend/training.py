@@ -107,7 +107,7 @@ class JsonTqdmStream:
 
 
 def run_cellpose_training(model_type_str, working_dir, mask_filter, weight, sgd_value, learning_rate,
-                          epochs, model_name, save_path, gpu_flag, pretrained_path, diameter):
+                          epochs, model_name, save_path, gpu_flag, pretrained_path, diameter,standard_augmentation, additional_augmentation,brightness,contrast,noise):
     import torch
     from backend.model_types import ModelType
                               
@@ -199,7 +199,8 @@ def run_cellpose_training(model_type_str, working_dir, mask_filter, weight, sgd_
         print(json.dumps({"type": "log", "text": f">>> Loaded {len(images)} images and {len(labels)} masks, starting training..."}), flush=True)
 
         if model_type in [ModelType.CP_SAM, ModelType.CP_SAM_V2, ModelType.CP_DINO, ModelType.CP_SMALL_DINO]:
-            from cellpose import models, train
+            from cellpose import models
+            from backend.CellposeV import train
             if sgd_value:
                 model = models.CellposeModel(
                     pretrained_model=pretrained_path,
@@ -229,7 +230,7 @@ def run_cellpose_training(model_type_str, working_dir, mask_filter, weight, sgd_
             trained_model_path, train_losses, test_losses= train.train_seg(model.net, train_data=images, train_labels=labels, normalize=True,
                             test_data=test_images, test_labels=test_labels, weight_decay=weight, SGD=sgd_value,
                             learning_rate=learning_rate, n_epochs=epochs, model_name=model_name, min_train_masks=1,
-                            save_path=save_path, bsize=256)
+                            save_path=save_path, bsize=256,standard_augmentation=standard_augmentation, additional_augmentation=additional_augmentation,brightness=brightness,contrast=contrast,noise=noise)
         else:
             from backend.CellposeV3 import modelsV3, trainV3
             if sgd_value:
@@ -253,7 +254,7 @@ def run_cellpose_training(model_type_str, working_dir, mask_filter, weight, sgd_
             trained_model_path, train_losses, test_losses=trainV3.train_seg(model.net, train_data=images, train_labels=labels, channels=[0,0], normalize=True,
                               test_data=test_images, test_labels=test_labels, weight_decay=weight, SGD=sgd_value,
                               learning_rate=learning_rate, n_epochs=epochs, model_name=model_name, min_train_masks=1,
-                              save_path=save_path)
+                              save_path=save_path,standard_augmentation=standard_augmentation, additional_augmentation=additional_augmentation,brightness=brightness,contrast=contrast,noise=noise)
 
         trained_model_path = pathlib.Path(trained_model_path)
 

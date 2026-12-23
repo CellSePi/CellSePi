@@ -1,17 +1,11 @@
 import sys
 from pathlib import Path
 
+
 PROJECT_ROOT = Path(__file__).resolve().parent
-SRC_ROOT = PROJECT_ROOT / "cellsepi"
-DRAWING_ROOT = PROJECT_ROOT.parent / "CellSePiDrawing"
+CELLSEPI_ROOT = PROJECT_ROOT / "cellsepi"
 
-print("PROJECT_ROOT:", PROJECT_ROOT)
-print("SRC_ROOT:", SRC_ROOT, SRC_ROOT.exists())
-print("backend exists:", (SRC_ROOT / "backend").exists())
-print("DRAWING_ROOT:", DRAWING_ROOT, DRAWING_ROOT.exists())
-
-sys.path.insert(0, str(SRC_ROOT))
-sys.path.insert(0, str(DRAWING_ROOT))
+sys.path.insert(0, str(CELLSEPI_ROOT))
 
 import backend
 
@@ -73,36 +67,47 @@ def load_lif_file(lif_path, mask_directory):
     return image_paths, mask_paths
 
 
+
+
 def main(page: ft.Page):
-    page.title = "CellSePi – ActiveLearning Test"
-    page.window.width = 1600
-    page.window.height = 1000
-    page.padding = 0
+    def main(page: ft.Page):
+        print("MAIN WIRD AUSGEFÜHRT")
 
-    module = ActiveLearning()
-    image_paths, mask_paths = load_lif_file(
-        lif_path=r"C:\Users\Jenna\.cellsepi\cache\tmp_LIF_6f738360d4fea9fbea4e174f8927a17b6ffa32980c0b8c06676fc602ccfce1dc - Kopie",
-        mask_directory=r"C:\Users\Jenna\.cellsepi\cache\tmp_LIF_6f738360d4fea9fbea4e174f8927a17b6ffa32980c0b8c06676fc602ccfce1dc"
-    )
+        page.title = "Active Learning Test"
+        page.window.width = 1440
+        page.window.height = 800
 
-    print("mask_paths", mask_paths)
+        page.add(ft.Text("TESTFENSTER SICHTBAR"))
+        page.update()
 
+        print("Warte auf ActiveLearning")
+    print("MAIN WIRD AUSGEFÜHRT")
 
-    # Eingänge des Moduls setzen
-    module.inputs.image_paths.data = image_paths
-    module.inputs.mask_paths.data = mask_paths
+    page.title = "Active Learning Test"
+    page.window.width = 1440
+    page.window.height = 800
 
-    # EventManager initialisieren
-    module.event_manager = EventManager()
-
-    # GUI zuerst an die Page anhängen.
-    # run() greift unter anderem auf self._canvas.page.run_task zu.
-    page.add(module._settings)
+    page.add(ft.Text("Fenster ist geöffnet"))
     page.update()
 
-    # Modul initialisieren und Galerie aufbauen
-    module.run()
+    print("Starte ActiveLearning")
 
+    module = ActiveLearning()
+    image_paths, mask_paths = load_lif_file(IMAGE_PATHS, MASK_PATHS)
 
+    module.inputs.image_paths.data = image_paths
+    module.inputs.mask_paths.data = mask_paths
+    module.event_manager = EventManager()
+
+    page.add(module._settings)
+    page.window.visible = True
+    page.update()
+
+    print("Starte module.run()")
+    result = module.run()
+    print("module.run():", result)
+
+    page.update()
 if __name__ == "__main__":
-    ft.app(target=main)
+    ft.run(main)
+

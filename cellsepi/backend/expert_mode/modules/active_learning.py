@@ -6,7 +6,7 @@ import json
 import os
 import pickle
 import subprocess
-
+from backend.active_learning_base import *
 import numpy as np
 
 from backend.constants import MAIN_COLOR, HIGHLIGHT_COLOR, ERROR_COLOR, SUCCESS_COLOR
@@ -15,10 +15,12 @@ from image_editing_view import ImageEditingView
 from backend.data_util import convert_tiffs_to_png_parallel
 from backend.expert_mode.listener import OnPipelineChangeEvent, ProgressEvent
 from backend.expert_mode.module import *
+
 from backend.images import BatchImageSegmentation
 from backend.model_types import ModelType
 from backend.worker_util import get_worker_env, get_multi_worker_command
 from cellsepi.backend.flow_analysis import select_images_by_uncertainty
+
 
 
 
@@ -270,7 +272,8 @@ class ActiveLearning(Module):
                 expand=True,
                 spacing=15,
             ),
-            expand=True,
+            width=1250,
+            height=750,
             padding=15,
             bgcolor=ft.Colors.GREY_100,
             border_radius=15,
@@ -1785,3 +1788,26 @@ class ActiveLearning(Module):
             )
             self.sampling_button.update()
 
+    def _get_image_gallery(self):
+        return self._image_gallery
+
+    def get_image_paths(self):
+        return self.inputs.image_paths.data
+
+    def set_mask_paths(self, mask_paths):
+        self.inputs.mask_paths.data = mask_paths
+
+    def get_mask_paths(self):
+        return self.inputs.mask_paths.data
+
+    def set_ouputs_mask_paths(self,mask_paths):
+        self.outputs.mask_paths.data = mask_paths
+
+    def _get_event_manager(self):
+        return self.event_manager
+
+    def _get_cancel_event(self):
+        return self._cancel_event
+
+    def _get_gui(self):
+        return None

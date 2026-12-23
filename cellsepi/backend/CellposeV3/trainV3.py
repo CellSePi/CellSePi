@@ -21,7 +21,7 @@ import torch
 from torch import nn
 from tqdm import trange
 from numba import prange
-
+from backend.data_aug import augment_intensity
 import logging
 
 train_logger = logging.getLogger(__name__)
@@ -347,7 +347,7 @@ def train_seg(net, train_data=None, train_labels=None, train_files=None,
               channel_axis=None, rgb=False, normalize=True, compute_flows=False,
               save_path=None, save_every=100, save_each=False, nimg_per_epoch=None,
               nimg_test_per_epoch=None, rescale=True, scale_range=None, bsize=224,
-              min_train_masks=5, model_name=None):
+              min_train_masks=5, model_name=None,standard_augmentation=True, additional_augmentation=False,brightness=0.2,contrast=0.2,noise=0.02):
     """
     Train the network with images for segmentation.
 
@@ -491,9 +491,39 @@ def train_seg(net, train_data=None, train_labels=None, train_files=None,
             rsc = diams / net.diam_mean.item() if rescale else np.ones(
                 len(diams), "float32")
             # augmentations
-            imgi, lbl = transformsV3.random_rotate_and_resize(imgs, Y=lbls, rescale=rsc,
-                                                            scale_range=scale_range,
-                                                            xy=(bsize, bsize))[:2]
+            # Standard geometric augmentation
+            if standard_augmentation:
+                # Full Cellpose augmentation
+                imgi, lbl = transformsV3.random_rotate_and_resize(
+                    imgs,
+                    Y=lbls,
+                    rescale=rsc,
+                    scale_range=scale_range,
+                    xy=(bsize, bsize),
+                    do_flip=True,
+                    rotate=True
+                )[:2]
+
+            else:
+                # Disable random rotation, flipping and random scaling
+                imgi, lbl = transformsV3.random_rotate_and_resize(
+                    imgs,
+                    Y=lbls,
+                    rescale=rsc,
+                    scale_range=0.0,
+                    xy=(bsize, bsize),
+                    do_flip=False,
+                    rotate=False
+                )[:2]
+
+            # Additional intensity augmentation (images only)
+            if additional_augmentation:
+                imgi = augment_intensity(
+                    imgi,
+                    brightness=brightness,
+                    contrast=contrast,
+                    noise=noise
+                )
             # network and loss optimization
             X = torch.from_numpy(imgi).to(device)
             y = net(X)[0]

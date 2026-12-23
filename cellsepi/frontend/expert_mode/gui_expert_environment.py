@@ -31,36 +31,55 @@ class ExpertEnvironment(ft.Container):
         self.old_view: tuple[float, float,float] = (0.0, 0.0, 1.0)
 
     def change_environment(self, e):
-        """
-        Changing between modes.
-        """
         if self.text.value == "Go To Expert Mode":
-            self.page.run_task(self.go_to_expert_environment,e)
+            self.page.run_task(self.go_to_expert_environment, e)
         else:
             self.page.run_task(self._async_save_transformation_data)
+
             self.gui.ref_builder_environment.current.visible = False
+            self.gui.ref_training_environment.current.visible = False
+            self.gui.ref_active_learning_environment.current.visible = False
+
             self.gui.ref_seg_environment.current.visible = True
             self.gui.ref_gallery_environment.current.visible = True
+
+            # Directory zurück an den normalen Platz
+            self.gui.active_learning_directory_host.content = None
+            self.gui.normal_directory_host.content = self.gui.directory_panel
+
             self.page.title = "CellSePi"
             self.gui.page.update()
+
             self.text.value = "Go To Expert Mode"
+            self.gui.training_environment.text.value = "Go To Training"
+            self.gui.active_learning_environment.text.value = "Go To Active Learning"
 
     async def _async_save_transformation_data(self):
         self.old_view = await self.gui.builder_environment.interactive_view.get_transformation_data()
 
     async def go_to_expert_environment(self, e):
-        """
-        Switching to expert mode.
-        """
         self.gui.ref_builder_environment.current.visible = True
         self.gui.ref_gallery_environment.current.visible = False
         self.gui.ref_training_environment.current.visible = False
         self.gui.ref_seg_environment.current.visible = False
+        self.gui.ref_active_learning_environment.current.visible = False
+
+        # Directory zurücksetzen, falls Active Learning aktiv war
+        self.gui.active_learning_directory_host.content = None
+        self.gui.normal_directory_host.content = self.gui.directory_panel
+
         star = "*" if not await self.gui.builder_environment.pipeline_storage.check_saved() else ""
-        self.page.title = f"CellSePi - {self.gui.builder_environment.pipeline_gui.pipeline_name}{star}"
+
+        self.page.title = (
+            f"CellSePi - {self.gui.builder_environment.pipeline_gui.pipeline_name}{star}"
+        )
+
         self.gui.page.update()
+
         self.text.value = "Exit Expert Mode"
         self.gui.training_environment.text.value = "Go To Training"
+        self.gui.active_learning_environment.text.value = "Go To Active Learning"
+
         self.page.run_task(self._update_view)
 
     async def _update_view(self):

@@ -29,6 +29,7 @@ from frontend.gui_settings import GUISettings
 from frontend.gui_training_environment import Training
 from frontend.gui_page_overlay import PageOverlay
 from frontend.expert_mode.expert_constants import MODULE_REGISTRY
+from frontend.gui_active_learning_environment import ActiveLearning
 
 
 def check_for_file_picker_support():
@@ -127,6 +128,45 @@ class GUI:
         self.ref_builder_environment = ft.Ref[ft.Column]()
         self.ref_gallery_environment = ft.Ref[ft.Column]()
 
+        self.directory_panel = ft.Column(
+            [
+                self.directory,
+                ft.Card(
+                    content=ft.Stack(
+                        [
+                            ft.Container(
+                                self.directory.image_gallery,
+                                padding=20,
+                            ),
+                            ft.Container(
+                                self.progress_ring,
+                                alignment=ft.Alignment.CENTER,
+                                ignore_interactions=True,
+                            ),
+                        ]
+                    ),
+                    expand=True,
+                ),
+            ],
+            expand=True,
+        )
+
+        # Zwei Plätze für denselben Directory-Bereich
+        self.normal_directory_host = ft.Container(
+            content=self.directory_panel,
+            expand=True,
+        )
+
+        self.active_learning_directory_host = ft.Container(
+            expand=True,
+        )
+        self.ref_active_learning_environment = ft.Ref[ft.Column]()
+        self.active_learning_environment = ActiveLearning(self)
+
+
+
+
+
         def close_banner(e):
             e.control.page.pop_dialog()
 
@@ -215,6 +255,15 @@ class GUI:
                             ),
                             ft.Column(
                                 [
+                                    self.active_learning_environment._settings,
+                                ],
+                                expand=True,
+                                alignment=ft.MainAxisAlignment.START,
+                                visible=False,
+                                ref=self.ref_active_learning_environment,
+                            ),
+                            ft.Column(
+                                [
                                     self.builder_environment.builder_page_stack
                                 ],
                                 expand=True,
@@ -224,22 +273,12 @@ class GUI:
                             # RIGHT COLUMN that handles gallery and directory_card
                             ft.Column(
                                 [
-                                    self.directory,
-                                    ft.Card(
-                                        content=ft.Stack(
-                                            [
-                                                ft.Container(
-                                                    self.directory.image_gallery,
-                                                    padding=20
-                                                ),
-                                                ft.Container(
-                                                    self.progress_ring,
-                                                    alignment=ft.Alignment.CENTER,
-                                                    ignore_interactions=True
-                                                )
-                                            ]
-                                        ),
-                                        expand=True
+                                    ft.Column(
+                                        [
+                                            self.normal_directory_host,
+                                        ],
+                                        expand=4,
+                                        ref=self.ref_gallery_environment,
                                     ),
                                 ],
                                 expand=4,
@@ -249,6 +288,7 @@ class GUI:
                                 [
                                     self.op,
                                     self.training_environment,
+                                    self.active_learning_environment,
                                     self.ex_mode
                                 ]
                             ),
@@ -397,3 +437,9 @@ class GUI:
                     MODULE_REGISTRY[unique_id] = obj
 
         return errors_found
+
+    def get_active_canvas(self):
+        if self.ref_active_learning_environment.current.visible:
+            return self.active_learning_environment._canvas
+
+        return self.canvas

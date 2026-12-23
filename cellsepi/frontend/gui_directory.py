@@ -149,8 +149,10 @@ class DirectoryCard(ft.Card):
             self.is_file_type_supported = True
             self.update_source_type(file_type=self.file_type)
             self.selected_images_visualise = {}
+            self.active_learning_selected_visualise = {}
             self.icon_check = {}
             self.icon_x = {}
+            self.icon_reviewed={}
 
     def create_path_list_tile(self):
         def on_enter_text(text_filed):
@@ -437,6 +439,17 @@ class DirectoryCard(ft.Card):
         self.gui.canvas.set_confidence_mask_paths(find_confidence_masks(working_directory))
         self.gui.canvas.set_main_paths(self.gui.csp.image_paths)
 
+        self.gui.active_learning_environment._canvas.set_mask_paths(
+            self.gui.csp.mask_paths
+        )
+        self.gui.active_learning_environment._canvas.set_confidence_mask_paths(
+            find_confidence_masks(working_directory)
+        )
+        self.gui.active_learning_environment._canvas.set_main_paths(
+            self.gui.csp.image_paths
+        )
+        self.gui.active_learning_environment._canvas.reset_image(without_update=True)
+
     def load_images(self):
         """
         Load images to gallery in order and with names.
@@ -447,19 +460,34 @@ class DirectoryCard(ft.Card):
 
         src = convert_tiffs_to_png_parallel(self.gui.csp.image_paths)
 
-        self.selected_images_visualise = {}
-        # Display groups with side-by-side images for linux_or_3d
+        self.selected_images_visualise.clear()
+        self.active_learning_selected_visualise.clear()
+
         for image_id in src:
             cur_image_paths = src[image_id]
+
             self.selected_images_visualise[image_id] = {}
+            self.active_learning_selected_visualise[image_id] = {}
+
             for channel_id in cur_image_paths:
+                # Markierung für die normale GUI
                 self.selected_images_visualise[image_id][channel_id] = ft.Container(
                     width=154,
                     height=154,
                     border=ft.Border.all(4, HIGHLIGHT_COLOR),
                     alignment=ft.Alignment.CENTER,
                     visible=False,
-                    padding=5
+                    padding=5,
+                )
+
+                # Separate Markierung für Active Learning
+                self.active_learning_selected_visualise[image_id][channel_id] = ft.Container(
+                    width=154,
+                    height=154,
+                    border=ft.Border.all(4, HIGHLIGHT_COLOR),
+                    alignment=ft.Alignment.CENTER,
+                    visible=False,
+                    padding=5,
                 )
             group_row = ft.Row(
                 [
@@ -470,14 +498,28 @@ class DirectoryCard(ft.Card):
                                     ft.Stack(
                                         [
                                             get_image(cur_image_paths[channel_id]),
-                                            self.selected_images_visualise[image_id][channel_id]
+                                            self.selected_images_visualise[image_id][channel_id],
+                                            self.active_learning_selected_visualise[image_id][channel_id],
                                         ]
-                                    ), width=156, height=156),
-                                on_tap=lambda e, img_id=image_id,
-                                              c_id=channel_id: e.page.run_task(update_main_image,
-                                                                               img_id,
-                                                                               c_id,
-                                                                               self.gui),
+                                    ),
+                                    width=156,
+                                    height=156
+                                ),
+                                on_tap=lambda e, img_id=image_id, c_id=channel_id: (
+                                    e.page.run_task(
+                                        self.gui.active_learning_environment.select_image,
+                                        img_id,
+                                        c_id,
+                                    )
+                                    if self.gui.ref_active_learning_environment.current.visible
+                                    else e.page.run_task(
+                                        update_main_image,
+                                        img_id,
+                                        c_id,
+                                        self.gui,
+                                        self.gui.canvas,
+                                    )
+                                ),
                             ),
                             ft.Text(channel_id, size=10, text_align=ft.TextAlign.CENTER),
                         ],
@@ -495,6 +537,13 @@ class DirectoryCard(ft.Card):
             self.icon_check[image_id] = ft.Icon(ft.Icons.CHECK, color=SUCCESS_COLOR, size=17, visible=False,
                                                 tooltip="Mask is available")
             self.icon_x[image_id] = ft.Icon(ft.Icons.CLOSE, size=17, visible=True, tooltip="Mask not available")
+            self.icon_reviewed[image_id] = ft.Text(
+                "Approved",
+                color=SUCCESS_COLOR,
+                size=12,
+                weight=ft.FontWeight.BOLD,
+                visible=False,
+            )
             self.update_mask_check(image_id, False)
             self.image_gallery.controls.append(
                 ft.Column(
@@ -503,7 +552,8 @@ class DirectoryCard(ft.Card):
                             [
                                 ft.Text(f"{image_id}", weight=ft.FontWeight.BOLD, text_align=ft.TextAlign.CENTER),
                                 self.icon_check[image_id],
-                                self.icon_x[image_id]
+                                self.icon_x[image_id],
+                                self.icon_reviewed[image_id],
                             ], spacing=2),
                         group_row
                     ], spacing=10, alignment=ft.MainAxisAlignment.CENTER)
@@ -669,3 +719,6 @@ class DirectoryCard(ft.Card):
             else:
                 fluorescence_readout_control.visible = False
                 fluorescence_readout_control.update()
+
+
+

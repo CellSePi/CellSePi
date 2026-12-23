@@ -53,6 +53,13 @@ class ImageNormalizationConfig(BaseModel):
     upper_quantile: float = Field(default=0.99, ge=0.0, le=1.0)  # The value to consider as maximum for the image inside the margin
     lower_quantile: float = Field(default=0.02, ge=0.0, le=1.0)  # The value to consider as minimum for the image inside the margin
 
+class DataAugmentationConfig(BaseModel):
+    standard_augmentation: bool = True
+    additional_augmentation: bool = False
+    brightness: float = Field(default=0.2, ge=0.0, le=1.0)
+    contrast: float = Field(default=0.2, ge=0.0, le=1.0)
+    noise_std: float = Field(default=0.02, ge=0.0, le=1.0)
+
 
 # Define main Settings Schema with built-in defaults
 
@@ -62,6 +69,7 @@ class AppSettings(BaseModel):
     performance: PerformanceConfig = Field(default_factory=PerformanceConfig)
     image: ImageNormalizationConfig = Field(default_factory=ImageNormalizationConfig)
     segmentation: SegmentationRunConfig = Field(default_factory=SegmentationRunConfig)
+    data_augmentation: DataAugmentationConfig = Field(default_factory=DataAugmentationConfig)
 
 
 # Manage the File I/O wrapping the schema
