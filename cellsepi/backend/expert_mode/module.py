@@ -49,9 +49,9 @@ class Categories(Enum):
     # SEGMENTATION = ft.Colors.AMBER_ACCENT
 
     INPUTS = "#4C8EFF"
-    OUTPUTS = "#593CFF"
+    OUTPUTS = "#8E8CF2"
     FILTERS = "#FF661A"
-    MANUAL = "#FF006A"
+    MANUAL = "#FF3388"
     SEGMENTATION = "#FFA631"
 
 
