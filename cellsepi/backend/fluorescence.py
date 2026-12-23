@@ -55,12 +55,14 @@ class Fluorescence(Notifier):
             prefix = self.csp.config.get_channel_prefix()
 
             # creates the readout image and fills the mask_path
-            batch_image_readout = BatchImageReadout(image_paths=self.csp.image_paths,
-                                                    mask_paths=self.csp.mask_paths,
-                                                    export_file_type=export_file_type,
-                                                    file_path=file_path,
-                                                    segmentation_channel=segmentation_channel,
-                                                    channel_prefix=prefix)
+            batch_image_readout = BatchImageReadout(
+                image_paths=self.csp.image_paths,
+                mask_paths=self.csp.mask_paths,
+                export_file_type=export_file_type,
+                file_path=file_path,
+                segmentation_channel=segmentation_channel,
+                channel_prefix=prefix
+            )
             batch_image_readout.add_update_listener(listener=on_update)
             batch_image_readout.add_completion_listener(listener=completed_readout)
 

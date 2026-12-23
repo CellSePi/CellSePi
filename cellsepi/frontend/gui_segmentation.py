@@ -104,10 +104,10 @@ class GUISegmentation:
             """
             model_directory = pathlib.Path(self.gui.csp.models_dir)
             files = await ft.FilePicker().pick_files(
-                                                    dialog_title="Select model",
-                                                    allow_multiple=False,
-                                                    initial_directory=str(model_directory)
-                                                    )
+                dialog_title="Select model",
+                allow_multiple=False,
+                initial_directory=str(model_directory)
+            )
             if files is None or len(files) == 0:
                 # case: no model selected
                 pass
@@ -189,9 +189,10 @@ class GUISegmentation:
             The start of the segmentation is initialized.
             This includes error handling for the case where something other than a model is chosen.
             """
+
             # visibility of buttons before start of segmentation (needed in case of error)
             def reset_gui_on_error(ex, user_message: str, invalid=True):
-                self.gui.error_manager.log_and_show(user_message,ex)
+                self.gui.error_manager.log_and_show(user_message, ex)
                 self.gui.training_environment.enable_switch_environment()
                 start_button.visible = True
                 pause_button.visible = False
@@ -267,8 +268,8 @@ class GUISegmentation:
                             and confidence_data[bf_channel] is not None
                             and os.path.exists(confidence_data[bf_channel])
                             for confidence_data in self.gui.canvas._confidence_mask_paths.values()
-    )
-                        #delete confidence masks
+                        )
+                        # delete confidence masks
                         if has_existing_confidence_masks:
                             for img in list(self.gui.canvas._confidence_mask_paths.keys()):
                                 confidence_data = self.gui.canvas._confidence_mask_paths.get(img, {})
@@ -284,7 +285,6 @@ class GUISegmentation:
                             if self.gui.canvas._confidence_mask_path is not None:
                                 self.gui.canvas._confidence_mask_data = None
                                 self.gui.canvas._confidence_mask_path = None
-
 
                 def threaded_segmentation_runner():
                     try:
@@ -306,7 +306,6 @@ class GUISegmentation:
                 self.gui.page.run_thread(threaded_segmentation_runner)
 
             self.gui.page.run_task(flow)
-
 
         def cancel_segmentation():  # called when the cancel button is clicked
             """
@@ -398,6 +397,7 @@ class GUISegmentation:
                         ex,
                         user_message="An unexpected error occurred during segmentation."
                     )
+
             self.gui.page.run_thread(threaded_resume_runner)
 
         # define behavior of buttons when they are clicked
@@ -534,7 +534,7 @@ class GUISegmentation:
             self.gui.directory.enable_path_choosing()
             model_title.disabled = False
             model_chooser.disabled = False
-            self.gui.csp.readout_running=False
+            self.gui.csp.readout_running = False
             self.gui.page.update()
             self.gui.readout_event.set()
 
@@ -561,11 +561,10 @@ class GUISegmentation:
 
             def threaded_fluorescence_runner():
                 try:
-                    self.fluorescence.readout_fluorescence(export_ft,path)
+                    self.fluorescence.readout_fluorescence(export_ft, path)
                 except Exception as ex:
-                    ErrorManager().log_and_show("An unexpected error occurred during readout.",ex)
+                    ErrorManager().log_and_show("An unexpected error occurred during readout.", ex)
                     self.gui.page.run_task(complete_fl_ui)
-
 
             self.gui.page.run_thread(threaded_fluorescence_runner)
 
@@ -585,8 +584,6 @@ class GUISegmentation:
                 self.gui.page.window.progress_bar = 0
             self.progress_bar_text.value = "0 %"
             self.gui.page.update()
-
-
 
         def complete_fl(*args, **kwargs):
             self.gui.page.run_task(complete_fl_ui)
@@ -621,7 +618,7 @@ class GUISegmentation:
             first_path = next(iter(first_series.values()))
             source_dir = pathlib.Path(first_path).parent
             target_dir = path
-            self.gui.page.run_thread(file_transfer, source_dir, target_dir,self.gui.csp.config.get_channel_prefix())
+            self.gui.page.run_thread(file_transfer, source_dir, target_dir, self.gui.csp.config.get_channel_prefix())
             FluorescenceReadoutControl().disabled = True
             start_button.disabled = True
             self.gui.open_button.visible = False

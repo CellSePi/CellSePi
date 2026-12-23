@@ -181,21 +181,39 @@ class Builder:
                                                   shape=ft.RoundedRectangleBorder(radius=12), ),
                                               tooltip="Show zoom menu\n[Ctrl + M]", hover_color=ft.Colors.WHITE12)
 
-        self.right_tools = ft.Container(ft.Container(ft.Column(
-            [
-                self.zoom_menu_button,
-            ], tight=True, spacing=2
-        ), bgcolor=MENU_COLOR, expand=True
-        ), bgcolor=ft.Colors.TRANSPARENT, border_radius=ft.BorderRadius.all(10),
-            bottom=BOTTOM_SPACING, right=SPACING_X + 10, width=40, blur=10)
+        self.right_tools = ft.Container(
+            ft.Container(
+                ft.Column(
+                    [
+                        self.zoom_menu_button,
+                    ],
+                    tight=True,
+                    spacing=2
+                ),
+                bgcolor=MENU_COLOR,
+                expand=True
+            ),
+            bgcolor=ft.Colors.TRANSPARENT,
+            border_radius=ft.BorderRadius.all(10),
+            bottom=BOTTOM_SPACING,
+            right=SPACING_X + 10,
+            width=40,
+            blur=10
+        )
 
         self.interactive_view = None
         self.zoom_menu = ft.Container(ft.Container(ft.Row(
             [
-                ft.IconButton(icon=ft.Icons.ZOOM_IN, icon_color=MAIN_ACTIVE_COLOR,
-                              style=ft.ButtonStyle(
-                                  shape=ft.RoundedRectangleBorder(radius=12), ), on_click=self.zoom_in,
-                              tooltip="Zoom in\n[Ctrl + .]", hover_color=ft.Colors.WHITE12),
+                ft.IconButton(
+                    icon=ft.Icons.ZOOM_IN,
+                    icon_color=MAIN_ACTIVE_COLOR,
+                    style=ft.ButtonStyle(
+                        shape=ft.RoundedRectangleBorder(radius=12),
+                    ),
+                    on_click=self.zoom_in,
+                    tooltip="Zoom in\n[Ctrl + .]",
+                    hover_color=ft.Colors.WHITE12
+                ),
                 ft.IconButton(icon=ft.Icons.ZOOM_OUT, icon_color=MAIN_ACTIVE_COLOR,
                               style=ft.ButtonStyle(
                                   shape=ft.RoundedRectangleBorder(radius=12), ), on_click=self.zoom_out,
@@ -421,7 +439,7 @@ class Builder:
             self.progress_text.value = f"{current}/{total}"
         else:
             self.progress_pipeline.value = (
-                        current / self.pipeline_gui.module_count) if self.pipeline_gui.module_count > 0 else 0
+                    current / self.pipeline_gui.module_count) if self.pipeline_gui.module_count > 0 else 0
             self.progress_text.value = f"{current}/{self.pipeline_gui.module_count}"
         self.progress_text.update()
         self.progress_pipeline.update()
@@ -687,15 +705,25 @@ class Builder:
         """
         Setup all the GUI elements.
         """
-        canvas = ft.Stack([self.help_text, ft.Container(
-            content=self.pipeline_gui,
-            width=CANVAS_WIDTH,
-            height=CANVAS_HEIGHT,
-            bgcolor=ft.Colors.TRANSPARENT,
-        )], expand=True)
+        canvas = ft.Stack(
+            [
+                self.help_text,
+                ft.Container(
+                    content=self.pipeline_gui,
+                    width=CANVAS_WIDTH,
+                    height=CANVAS_HEIGHT,
+                    bgcolor=ft.Colors.TRANSPARENT,
+                )
+            ],
+            expand=True
+        )
 
-        self.interactive_view = FletExtendedInteractiveViewer(content=canvas, constrained=False, scale_enabled=False,
-                                                              expand=True)
+        self.interactive_view = FletExtendedInteractiveViewer(
+            content=canvas,
+            constrained=False,
+            scale_enabled=False,
+            expand=True
+        )
 
         def on_resize(e):
             """

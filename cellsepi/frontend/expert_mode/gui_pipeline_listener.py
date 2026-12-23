@@ -8,26 +8,29 @@ from backend.expert_mode.listener import EventListener, OnPipelineChangeEvent, E
     ModuleExecutedEvent, ProgressEvent, ErrorEvent, ModuleStartedEvent, DragAndDropEvent, PipelinePauseEvent, \
     PipelineCancelEvent, PipelineErrorEvent
 
+
 class PipelineChangeListener(EventListener):
     """
     Gets notified when a OnPipelineChangeEvent is happening and updates all GUI elements related to the event.
     """
-    def __init__(self,builder):
+
+    def __init__(self, builder):
         self.event_type = OnPipelineChangeEvent
         self.builder = builder
+
     def get_event_type(self) -> Type[Event]:
         return self.event_type
 
     def update(self, event: OnPipelineChangeEvent) -> None:
         if not isinstance(event, self.get_event_type()):
             raise TypeError("The given event is not the right event type!")
-        self.builder.page.run_task(self._update,event)
+        self.builder.page.run_task(self._update, event)
 
     async def _update(self, event: OnPipelineChangeEvent) -> None:
         if self.builder.pipeline_gui.loading:
             return
         if event.change_type == "user_attr_change":
-            if len(self.builder.pipeline_gui.pipeline.modules)-len(self.builder.pipeline_gui.show_room_modules) > 0:
+            if len(self.builder.pipeline_gui.pipeline.modules) - len(self.builder.pipeline_gui.show_room_modules) > 0:
                 if self.builder.pipeline_gui.pipeline_directory != "":
                     if await self.builder.pipeline_storage.check_saved():
                         self.builder.page.title = f"CellSePi - {self.builder.pipeline_gui.pipeline_name}"
@@ -43,7 +46,7 @@ class PipelineChangeListener(EventListener):
                     else:
                         self.builder.page.title = f"CellSePi - {self.builder.pipeline_gui.pipeline_name}*"
         else:
-            if len(self.builder.pipeline_gui.pipeline.modules)-len(self.builder.pipeline_gui.show_room_modules) > 0:
+            if len(self.builder.pipeline_gui.pipeline.modules) - len(self.builder.pipeline_gui.show_room_modules) > 0:
                 self.builder.help_text.opacity = 0
                 self.builder.save_as_button.icon_color = ft.Colors.WHITE60
                 self.builder.save_as_button.disabled = False
@@ -82,20 +85,23 @@ class PipelineChangeListener(EventListener):
 
         self.builder.page.update()
 
+
 class DragAndDropListener(EventListener):
     """
     Gets notified when a DragAndDropEvent is happening and updates all GUI elements related to the event.
     """
-    def __init__(self,builder):
+
+    def __init__(self, builder):
         self.event_type = DragAndDropEvent
         self.builder = builder
+
     def get_event_type(self) -> Type[Event]:
         return self.event_type
 
     def update(self, event: DragAndDropEvent) -> None:
         if not isinstance(event, self.get_event_type()):
             raise TypeError("The given event is not the right event type!")
-        self.builder.page.run_task(self._update,event)
+        self.builder.page.run_task(self._update, event)
 
     async def _update(self, event: DragAndDropEvent) -> None:
         if len(self.builder.pipeline_gui.modules) == 0:
@@ -106,26 +112,30 @@ class DragAndDropListener(EventListener):
                 self.builder.help_text.opacity = 1
                 self.builder.help_text.update()
 
+
 class ModuleExecutedListener(EventListener):
     """
     Gets notified when a ModuleExecutedEvent is happening and updates all GUI elements related to the event.
     """
-    def __init__(self,builder):
+
+    def __init__(self, builder):
         self.event_type = ModuleExecutedEvent
         self.builder = builder
+
     def get_event_type(self) -> Type[Event]:
         return self.event_type
 
     def update(self, event: ModuleExecutedEvent) -> None:
         if not isinstance(event, self.get_event_type()):
             raise TypeError("The given event is not the right event type!")
-        self.builder.page.run_task(self._update,event)
+        self.builder.page.run_task(self._update, event)
 
     async def _update(self, event: ModuleExecutedEvent) -> None:
         self.builder.pipeline_gui.modules[event.module_id].enable_tools()
         if self.builder.pipeline_gui.source_module != "":
             self.builder.pipeline_gui.check_for_valid(event.module_id)
-        await self.builder.pipeline_gui.lines_gui.update_delete_buttons(self.builder.pipeline_gui.modules[event.module_id])
+        await self.builder.pipeline_gui.lines_gui.update_delete_buttons(
+            self.builder.pipeline_gui.modules[event.module_id])
         await self.builder.pipeline_gui.check_all_deletable()
         self.builder.pipeline_gui.modules[event.module_id].executing_button.visible = False
         self.builder.pipeline_gui.modules[event.module_id].waiting_button.visible = False
@@ -138,7 +148,8 @@ class ModuleStartedListener(EventListener):
     """
     Gets notified when a ModuleStartedEvent is happening and updates all GUI elements related to the event.
     """
-    def __init__(self,builder):
+
+    def __init__(self, builder):
         self.event_type = ModuleStartedEvent
         self.builder = builder
 
@@ -148,20 +159,23 @@ class ModuleStartedListener(EventListener):
     def update(self, event: ModuleStartedEvent) -> None:
         if not isinstance(event, self.get_event_type()):
             raise TypeError("The given event is not the right event type!")
-        self.builder.page.run_task(self._update,event)
+        self.builder.page.run_task(self._update, event)
 
     async def _update(self, event: ModuleStartedEvent) -> None:
         await self.builder.pipeline_gui.modules[event.module_id].set_running()
-        self.builder.category_icon.color = self.builder.pipeline_gui.modules[event.module_id].module.gui_config().category.value
+        self.builder.category_icon.color = self.builder.pipeline_gui.modules[
+            event.module_id].module.gui_config().category.value
         self.builder.category_icon.update()
         self.builder.running_module.value = self.builder.pipeline_gui.modules[event.module_id].module.gui_config().name
         self.builder.running_module.update()
+
 
 class PipelinePauseListener(EventListener):
     """
     Gets notified when a PipelinePauseEvent is happening and updates all GUI elements related to the event.
     """
-    def __init__(self,builder):
+
+    def __init__(self, builder):
         self.event_type = PipelinePauseEvent
         self.builder = builder
         self.last_info_text = ""
@@ -174,7 +188,7 @@ class PipelinePauseListener(EventListener):
     def update(self, event: PipelinePauseEvent) -> None:
         if not isinstance(event, self.get_event_type()):
             raise TypeError("The given event is not the right event type!")
-        self.builder.page.run_task(self._update,event)
+        self.builder.page.run_task(self._update, event)
 
     async def _update(self, event: PipelinePauseEvent) -> None:
         if event.resume:
@@ -212,10 +226,12 @@ class PipelinePauseListener(EventListener):
         self.builder.cancel_button.visible = False
         self.builder.cancel_button.update()
 
+
 class ModuleProgressListener(EventListener):
     """
     Gets notified when a ProgressEvent is happening and updates all GUI elements related to the event.
     """
+
     def __init__(self, builder):
         self.event_type = ProgressEvent
         self.builder = builder
@@ -226,7 +242,7 @@ class ModuleProgressListener(EventListener):
     def update(self, event: ProgressEvent) -> None:
         if not isinstance(event, self.get_event_type()):
             raise TypeError("The given event is not the right event type!")
-        self.builder.page.run_task(self._update,event)
+        self.builder.page.run_task(self._update, event)
 
     async def _update(self, event: ProgressEvent) -> None:
         if self.builder.pipeline_gui.pipeline._cancel_event.is_set():
@@ -245,10 +261,12 @@ class ModuleProgressListener(EventListener):
         self.builder.progress_bar_module.update()
         self.builder.progress_bar_module_text.update()
 
+
 class ModuleErrorListener(EventListener):
     """
     Gets notified when a ErrorEvent is happening and updates all GUI elements related to the event.
     """
+
     def __init__(self, builder):
         self.event_type = ErrorEvent
         self.builder = builder
@@ -259,41 +277,43 @@ class ModuleErrorListener(EventListener):
     def update(self, event: ErrorEvent) -> None:
         if not isinstance(event, self.get_event_type()):
             raise TypeError("The given event is not the right event type!")
-        self.builder.page.run_task(self._update,event)
+        self.builder.page.run_task(self._update, event)
 
     async def _update(self, event: ErrorEvent) -> None:
-            ErrorManager().log(event.error)
-            self.builder.cancel_button.visible = False
-            self.builder.cancel_button.disabled = False
-            self.builder.cancel_button.color = ERROR_COLOR
-            self.builder.cancel_button.update()
-            self.builder.pipeline_gui.modules[self.builder.pipeline_gui.pipeline.executing].error_stack.visible = True
-            self.builder.pipeline_gui.modules[self.builder.pipeline_gui.pipeline.executing].error_stack.update()
-            wrapped_text = "\n".join(textwrap.wrap(event.error_msg, width=30))
-            self.builder.pipeline_gui.modules[self.builder.pipeline_gui.pipeline.executing].error_icon.tooltip = f"An error occurred while executing!\nError: {wrapped_text}"
-            self.builder.pipeline_gui.modules[self.builder.pipeline_gui.pipeline.executing].error_icon.update()
-            self.builder.pipeline_gui.modules[
-                self.builder.pipeline_gui.pipeline.executing].module_container.border = ft.Border.all(4,
-                                                                                                      ERROR_COLOR)
-            self.builder.pipeline_gui.modules[self.builder.pipeline_gui.pipeline.executing].module_container.update()
-            await self.builder.pipeline_gui.enables_all_stuck_in_running()
-            self.builder.info_text.value = ""
-            self.builder.info_text.spans = [
+        ErrorManager().log(event.error)
+        self.builder.cancel_button.visible = False
+        self.builder.cancel_button.disabled = False
+        self.builder.cancel_button.color = ERROR_COLOR
+        self.builder.cancel_button.update()
+        self.builder.pipeline_gui.modules[self.builder.pipeline_gui.pipeline.executing].error_stack.visible = True
+        self.builder.pipeline_gui.modules[self.builder.pipeline_gui.pipeline.executing].error_stack.update()
+        wrapped_text = "\n".join(textwrap.wrap(event.error_msg, width=30))
+        self.builder.pipeline_gui.modules[
+            self.builder.pipeline_gui.pipeline.executing].error_icon.tooltip = f"An error occurred while executing!\nError: {wrapped_text}"
+        self.builder.pipeline_gui.modules[self.builder.pipeline_gui.pipeline.executing].error_icon.update()
+        self.builder.pipeline_gui.modules[
+            self.builder.pipeline_gui.pipeline.executing].module_container.border = ft.Border.all(4,
+                                                                                                  ERROR_COLOR)
+        self.builder.pipeline_gui.modules[self.builder.pipeline_gui.pipeline.executing].module_container.update()
+        await self.builder.pipeline_gui.enables_all_stuck_in_running()
+        self.builder.info_text.value = ""
+        self.builder.info_text.spans = [
             ft.TextSpan("Error: ", style=ft.TextStyle(weight=ft.FontWeight.BOLD, color=ERROR_COLOR)),
-            ft.TextSpan(event.error_msg, style=ft.TextStyle(color=ft.Colors.WHITE60)),]
-            self.builder.info_text.update()
-            self.builder.category_icon.color = ERROR_COLOR
-            self.builder.category_icon.update()
-            self.builder.progress_bar_module_text.value = f"{0}%"
-            self.builder.progress_bar_module.value = 0
-            self.builder.progress_bar_module_text.update()
-            self.builder.progress_bar_module.update()
+            ft.TextSpan(event.error_msg, style=ft.TextStyle(color=ft.Colors.WHITE60)), ]
+        self.builder.info_text.update()
+        self.builder.category_icon.color = ERROR_COLOR
+        self.builder.category_icon.update()
+        self.builder.progress_bar_module_text.value = f"{0}%"
+        self.builder.progress_bar_module.value = 0
+        self.builder.progress_bar_module_text.update()
+        self.builder.progress_bar_module.update()
 
 
 class PipelineCancelListener(EventListener):
     """
     Gets notified when a PipelineCancelEvent is happening and updates all GUI elements related to the event.
     """
+
     def __init__(self, builder):
         self.event_type = PipelineCancelEvent
         self.builder = builder
@@ -304,7 +324,7 @@ class PipelineCancelListener(EventListener):
     def update(self, event: PipelineCancelEvent) -> None:
         if not isinstance(event, self.get_event_type()):
             raise TypeError("The given event is not the right event type!")
-        self.builder.page.run_task(self._update,event)
+        self.builder.page.run_task(self._update, event)
 
     async def _update(self, event: PipelineCancelEvent) -> None:
         self.builder.info_text.spans = []
@@ -326,10 +346,12 @@ class PipelineCancelListener(EventListener):
         self.builder.progress_bar_module_text.update()
         self.builder.progress_bar_module.update()
 
+
 class PipelineErrorListener(EventListener):
     """
     Gets notified when a PipelineErrorEvent is happening and updates all GUI elements related to the event.
     """
+
     def __init__(self, builder):
         self.event_type = PipelineErrorEvent
         self.builder = builder
@@ -340,7 +362,7 @@ class PipelineErrorListener(EventListener):
     def update(self, event: PipelineErrorEvent) -> None:
         if not isinstance(event, self.get_event_type()):
             raise TypeError("The given event is not the right event type!")
-        self.builder.page.run_task(self._update,event)
+        self.builder.page.run_task(self._update, event)
 
     async def _update(self, event: PipelineErrorEvent) -> None:
         self.builder.info_text.value = ""

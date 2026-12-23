@@ -67,6 +67,7 @@ extra_javascript:
 nav:
   - Home: index.md
   - Quick start: guide/quickstart.md
+  - User settings cheat sheet: guide/user-settings-cheat-sheet.md
   - Guide:
       - Subclass Module: guide/subclass.md
       - Declare ports: guide/ports.md

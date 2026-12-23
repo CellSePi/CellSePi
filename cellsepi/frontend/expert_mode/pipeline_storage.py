@@ -5,12 +5,15 @@ from typing import List, Dict, Any, cast
 
 from jsonschema import validate, ValidationError
 
+
 def load_schema(schema_path: str) -> dict:
     import json
     with open(schema_path, "r", encoding="utf-8") as f:
         return json.load(f)
 
+
 IGNORED_KEYS = {"view", "position"}
+
 
 def get_major_dict(data):
     """Deletes the unimportant data for change comparison"""
@@ -26,7 +29,8 @@ class PipelineStorage:
     """
     Handles loading and saving of Pipelines.
     """
-    def __init__(self,pipeline_gui):
+
+    def __init__(self, pipeline_gui):
         self.schema_name = "csp.schema.json"
         self.project_root = os.path.dirname(cast(str, os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
         self.schema_directory = os.path.join(self.project_root, self.schema_name)
@@ -35,7 +39,7 @@ class PipelineStorage:
         self.version = self.schema["properties"]["version"]["enum"][0]
         self.schema = load_schema(schema_path=self.schema_directory)
 
-    async def save_as_pipeline(self,file_path:str= ""):
+    async def save_as_pipeline(self, file_path: str = ""):
         """
         Saves the pipeline as a JSON file at a specified path.
         """
@@ -74,7 +78,7 @@ class PipelineStorage:
 
         return file_path
 
-    async def generate_pipline_dict(self,without_view:bool=False):
+    async def generate_pipline_dict(self, without_view: bool = False):
         """
         Generate a dictionary(dict) that represents the pipeline from a PipelineGUI instance.
         """
@@ -82,7 +86,7 @@ class PipelineStorage:
         pipes: List[Dict[str, Any]] = []
         if not without_view:
             offset_x, offset_y, scale = await self.pipeline_gui.interactive_view.get_transformation_data()
-            view = {"offset_x": offset_x, "offset_y": offset_y,"scale": scale}
+            view = {"offset_x": offset_x, "offset_y": offset_y, "scale": scale}
         else:
             view = {"offset_x": 0, "offset_y": 0, "scale": 1}
 
@@ -115,10 +119,9 @@ class PipelineStorage:
 
         new_pipeline_dict = get_major_dict(await self.generate_pipline_dict(without_view=True))
         old_pipeline_dict = get_major_dict(self.pipeline_gui.pipeline_dict)
-        return new_pipeline_dict==old_pipeline_dict
+        return new_pipeline_dict == old_pipeline_dict
 
-
-    def load_pipeline(self,file_path: str):
+    def load_pipeline(self, file_path: str):
         """
         Loads the pipeline into the PipelineGui from the file located at file_path.
         """
@@ -149,4 +152,3 @@ class PipelineStorage:
         self.pipeline_gui.pipeline_directory = filename.parent
         self.pipeline_gui.pipeline_name = filename.stem
         self.pipeline_gui.pipeline_dict = pipeline_dict
-

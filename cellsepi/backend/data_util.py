@@ -27,7 +27,7 @@ from bioio_base.dimensions import Dimensions
 from bioio_base.transforms import reshape_data
 from tifffile import tifffile
 
-from backend.constants import ReturnTypePath, FileType, BIT_DEPTH, Suffixes, CSP_CHANNEL_PREFIX, APP_DIR
+from backend.constants import ReturnTypePath, FileType, BIT_DEPTH, Suffixes, CSP_CHANNEL_PREFIX, APP_DIR, ExportFileType
 from backend.expert_mode import event_manager
 from backend.expert_mode.event_manager import *
 from backend.notifier import Notifier
@@ -68,6 +68,8 @@ def organize_files(files, mask_suffix=""):
     id_to_file = dict(sorted(id_to_file.items()))
 
     return id_to_file
+
+
 def find_confidence_masks(directory, confidence_suffix="_confidence"):
     directory = Path(directory)
 
@@ -84,6 +86,7 @@ def find_confidence_masks(directory, confidence_suffix="_confidence"):
     )
 
     return id_to_confidence
+
 
 def load_directory(directory, mask_suffix=None,
                    return_type: ReturnTypePath = ReturnTypePath.BOTH_PATHS, event_manager: EventManager = None):
@@ -1021,3 +1024,15 @@ class DirectoryManager:
         Removes all files in the cache directory.
         """
         self._clear_directory(self.module_cache_directory)
+
+
+def export_dataframe(df: pd.DataFrame, path, file_type: ExportFileType):
+    match file_type:
+        case ExportFileType.EXCEL:
+            df.to_excel(path, index=False)
+        case ExportFileType.CSV:
+            df.to_csv(path, index=False)
+        case ExportFileType.TSV:
+            df.to_csv(path, sep="\t", index=False)
+        case ExportFileType.PDF:
+            export_dataframe_to_pdf(df, str(path.absolute()))

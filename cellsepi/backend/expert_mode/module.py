@@ -30,6 +30,9 @@ class DirectoryPath:
     def __init__(self, path: str = ""):
         self.path = path
 
+    def __str__(self):
+        return self.path
+
 
 class Categories(Enum):
     """
@@ -39,11 +42,17 @@ class Categories(Enum):
         Red and green are reserved for pipeline status indicators
         and must not be used for new categories.
     """
-    INPUTS = ft.Colors.ORANGE
-    OUTPUTS = ft.Colors.LIGHT_BLUE
-    FILTERS = ft.Colors.PURPLE_ACCENT
-    MANUAL = ft.Colors.PINK
-    SEGMENTATION = ft.Colors.AMBER_ACCENT
+    # INPUTS = ft.Colors.ORANGE
+    # OUTPUTS = ft.Colors.LIGHT_BLUE
+    # FILTERS = ft.Colors.PURPLE_ACCENT
+    # MANUAL = ft.Colors.PINK
+    # SEGMENTATION = ft.Colors.AMBER_ACCENT
+
+    INPUTS = "#4C8EFF"
+    OUTPUTS = "#8E8CF2"
+    FILTERS = "#FF661A"
+    MANUAL = "#FF3388"
+    SEGMENTATION = "#FFA631"
 
 
 class ModuleGuiConfig:

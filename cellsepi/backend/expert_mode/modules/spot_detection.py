@@ -26,80 +26,80 @@ class SpotDetectionModule(Module):
         self.outputs = OutputPorts(
             OutputPort("mask_paths", dict)
         )
-        self.user_remove_duplicate: bool = True
-        self.user_use_threshold: bool = False
-        self.user_use_log_kernel_and_minimum_distance: bool = False
-        self.user_segmentation_channel: str = "2"
-        self.user_mask_suffix: str = "_sdm"  # spot detection mask
-        self.user_mask_spot_radius_pixels: float = 3.0
-        self.limit_user_mask_spot_radius_pixels: Limit = Limit(min_val=0.00)
-        self.user_threshold: float = 355.0
-        self.limit_user_threshold = Limit(min_val=0.0)
-        self.user_log_kernel_x_pixels: float = 1.456
-        self.user_log_kernel_y_pixels: float = 1.456
-        self.user_log_kernel_z_pixels: float = 1.167
-        self.limit_user_log_kernel_x_pixels = Limit(min_val=0.001)
-        self.limit_user_log_kernel_y_pixels = Limit(min_val=0.001)
-        self.limit_user_log_kernel_z_pixels = Limit(min_val=0.001)
-        self.user_minimum_distance_x_pixels: float = 1.456
-        self.user_minimum_distance_y_pixels: float = 1.456
-        self.user_minimum_distance_z_pixels: float = 1.167
-        self.limit_user_minimum_distance_x_pixels = Limit(min_val=0.001)
-        self.limit_user_minimum_distance_y_pixels = Limit(min_val=0.001)
-        self.limit_user_minimum_distance_z_pixels = Limit(min_val=0.001)
-        self.user_voxel_size_x_nm: float = 103.0
-        self.user_voxel_size_y_nm: float = 103.0
-        self.user_voxel_size_z_nm: float = 300.0
-        self.limit_user_voxel_size_x_nm = Limit(min_val=1.0)
-        self.limit_user_voxel_size_y_nm = Limit(min_val=1.0)
-        self.limit_user_voxel_size_z_nm = Limit(min_val=1.0)
-        self.user_spot_radius_x_nm: float = 150.0
-        self.user_spot_radius_y_nm: float = 150.0
-        self.user_spot_radius_z_nm: float = 350.0
-        self.limit_user_spot_radius_x_nm = Limit(min_val=1.0)
-        self.limit_user_spot_radius_y_nm = Limit(min_val=1.0)
-        self.limit_user_spot_radius_z_nm = Limit(min_val=1.0)
-        self.on_change_user_use_log_kernel_and_minimum_distance = self.update_disable_kernel_distance
-        self.on_change_user_use_threshold = self.update_disable_threshold
+        self.user_Remove_Duplicate: bool = True
+        self.user_Use_Threshold: bool = False
+        self.user_Use_Log_Kernel_and_Minimum_Distance: bool = False
+        self.user_Segmentation_Channel: str = "2"
+        self.user_Mask_Suffix: str = "_sdm"  # spot detection mask
+        self.user_Mask_Spot_Radius_Pixels: float = 3.0
+        self.limit_user_Mask_Spot_Radius_Pixels: Limit = Limit(min_val=0.00)
+        self.user_Threshold: float = 355.0
+        self.limit_user_Threshold = Limit(min_val=0.0)
+        self.user_Log_Kernel_X_Pixels: float = 1.456
+        self.user_Log_Kernel_Y_Pixels: float = 1.456
+        self.user_Log_Kernel_Z_Pixels: float = 1.167
+        self.limit_user_Log_Kernel_X_Pixels = Limit(min_val=0.001)
+        self.limit_user_Log_Kernel_Y_Pixels = Limit(min_val=0.001)
+        self.limit_user_Log_Kernel_Z_Pixels = Limit(min_val=0.001)
+        self.user_Minimum_Distance_X_Pixels: float = 1.456
+        self.user_Minimum_Distance_Y_Pixels: float = 1.456
+        self.user_Minimum_Distance_Z_Pixels: float = 1.167
+        self.limit_user_Minimum_Distance_X_Pixels = Limit(min_val=0.001)
+        self.limit_user_Minimum_Distance_Y_Pixels = Limit(min_val=0.001)
+        self.limit_user_Minimum_Distance_Z_Pixels = Limit(min_val=0.001)
+        self.user_Voxel_Size_X_nm: float = 103.0
+        self.user_Voxel_Size_Y_nm: float = 103.0
+        self.user_Voxel_Size_Z_nm: float = 300.0
+        self.limit_user_Voxel_Size_X_nm = Limit(min_val=1.0)
+        self.limit_user_Voxel_Size_Y_nm = Limit(min_val=1.0)
+        self.limit_user_Voxel_Size_Z_nm = Limit(min_val=1.0)
+        self.user_Spot_Radius_X_nm: float = 150.0
+        self.user_Spot_Radius_Y_nm: float = 150.0
+        self.user_Spot_Radius_Z_nm: float = 350.0
+        self.limit_user_Spot_Radius_X_nm = Limit(min_val=1.0)
+        self.limit_user_Spot_Radius_Y_nm = Limit(min_val=1.0)
+        self.limit_user_Spot_Radius_Z_nm = Limit(min_val=1.0)
+        self.on_change_user_Use_Log_Kernel_and_Minimum_Distance = self.update_disable_kernel_distance
+        self.on_change_user_Use_Threshold = self.update_disable_threshold
 
     def settings_init(self):
         self.update_disable_kernel_distance()
         self.update_disable_threshold()
 
     def update_disable_threshold(self):
-        if self.user_use_threshold:
-            self.ref_user_threshold.current.disabled = False
+        if self.user_Use_Threshold:
+            self.ref_user_Threshold.current.disabled = False
         else:
-            self.ref_user_threshold.current.disabled = True
+            self.ref_user_Threshold.current.disabled = True
         self._settings.update()
 
     def update_disable_kernel_distance(self):
-        if self.user_use_log_kernel_and_minimum_distance:
-            self.ref_user_voxel_size_x_nm.current.disabled = True
-            self.ref_user_voxel_size_y_nm.current.disabled = True
-            self.ref_user_voxel_size_z_nm.current.disabled = True
-            self.ref_user_spot_radius_x_nm.current.disabled = True
-            self.ref_user_spot_radius_y_nm.current.disabled = True
-            self.ref_user_spot_radius_z_nm.current.disabled = True
-            self.ref_user_log_kernel_x_pixels.current.disabled = False
-            self.ref_user_log_kernel_y_pixels.current.disabled = False
-            self.ref_user_log_kernel_z_pixels.current.disabled = False
-            self.ref_user_minimum_distance_x_pixels.current.disabled = False
-            self.ref_user_minimum_distance_y_pixels.current.disabled = False
-            self.ref_user_minimum_distance_z_pixels.current.disabled = False
+        if self.user_Use_Log_Kernel_and_Minimum_Distance:
+            self.ref_user_Voxel_Size_X_nm.current.disabled = True
+            self.ref_user_Voxel_Size_Y_nm.current.disabled = True
+            self.ref_user_Voxel_Size_Z_nm.current.disabled = True
+            self.ref_user_Spot_Radius_X_nm.current.disabled = True
+            self.ref_user_Spot_Radius_Y_nm.current.disabled = True
+            self.ref_user_Spot_Radius_Z_nm.current.disabled = True
+            self.ref_user_Log_Kernel_X_Pixels.current.disabled = False
+            self.ref_user_Log_Kernel_Y_Pixels.current.disabled = False
+            self.ref_user_Log_Kernel_Z_Pixels.current.disabled = False
+            self.ref_user_Minimum_Distance_X_Pixels.current.disabled = False
+            self.ref_user_Minimum_Distance_Y_Pixels.current.disabled = False
+            self.ref_user_Minimum_Distance_Z_Pixels.current.disabled = False
         else:
-            self.ref_user_voxel_size_x_nm.current.disabled = False
-            self.ref_user_voxel_size_y_nm.current.disabled = False
-            self.ref_user_voxel_size_z_nm.current.disabled = False
-            self.ref_user_spot_radius_x_nm.current.disabled = False
-            self.ref_user_spot_radius_y_nm.current.disabled = False
-            self.ref_user_spot_radius_z_nm.current.disabled = False
-            self.ref_user_log_kernel_x_pixels.current.disabled = True
-            self.ref_user_log_kernel_y_pixels.current.disabled = True
-            self.ref_user_log_kernel_z_pixels.current.disabled = True
-            self.ref_user_minimum_distance_x_pixels.current.disabled = True
-            self.ref_user_minimum_distance_y_pixels.current.disabled = True
-            self.ref_user_minimum_distance_z_pixels.current.disabled = True
+            self.ref_user_Voxel_Size_X_nm.current.disabled = False
+            self.ref_user_Voxel_Size_Y_nm.current.disabled = False
+            self.ref_user_Voxel_Size_Z_nm.current.disabled = False
+            self.ref_user_Spot_Radius_X_nm.current.disabled = False
+            self.ref_user_Spot_Radius_Y_nm.current.disabled = False
+            self.ref_user_Spot_Radius_Z_nm.current.disabled = False
+            self.ref_user_Log_Kernel_X_Pixels.current.disabled = True
+            self.ref_user_Log_Kernel_Y_Pixels.current.disabled = True
+            self.ref_user_Log_Kernel_Z_Pixels.current.disabled = True
+            self.ref_user_Minimum_Distance_X_Pixels.current.disabled = True
+            self.ref_user_Minimum_Distance_Y_Pixels.current.disabled = True
+            self.ref_user_Minimum_Distance_Z_Pixels.current.disabled = True
         self._settings.update()
 
     def run(self):
@@ -115,41 +115,41 @@ class SpotDetectionModule(Module):
                 self.event_manager.notify(
                     ProgressEvent(percent=int((iN) / n_series * 100), process="Spot detection: Cancelled"))
                 return
-            if self.user_segmentation_channel in image_paths[image_id] and os.path.isfile(
-                    self.inputs.image_paths.data[image_id][self.user_segmentation_channel]):
-                image_path = self.inputs.image_paths.data[image_id][self.user_segmentation_channel]
+            if self.user_Segmentation_Channel in image_paths[image_id] and os.path.isfile(
+                    self.inputs.image_paths.data[image_id][self.user_Segmentation_Channel]):
+                image_path = self.inputs.image_paths.data[image_id][self.user_Segmentation_Channel]
                 directory, filename = os.path.split(image_path)
                 name, _ = os.path.splitext(filename)
-                new_filename = f"{name}{self.user_mask_suffix}.npy"
+                new_filename = f"{name}{self.user_Mask_Suffix}.npy"
                 new_path = os.path.join(base_dir, new_filename)
                 mask_paths[image_id] = {}
-                mask_paths[image_id][self.user_segmentation_channel] = new_path
+                mask_paths[image_id][self.user_Segmentation_Channel] = new_path
                 image = tifffile.imread(image_path)  # Z,Y,X
                 try:
                     spots, threshold = detect_spots(
                         image,
-                        remove_duplicate=self.user_remove_duplicate,
-                        threshold=None if not self.user_use_threshold else self.user_threshold,
+                        remove_duplicate=self.user_Remove_Duplicate,
+                        threshold=None if not self.user_Use_Threshold else self.user_Threshold,
                         return_threshold=True,
-                        voxel_size=(self.user_voxel_size_y_nm,
-                                    self.user_voxel_size_x_nm) if image.ndim == 2 else (
-                            self.user_voxel_size_z_nm, self.user_voxel_size_y_nm,
-                            self.user_voxel_size_x_nm),
-                        spot_radius=(self.user_spot_radius_y_nm,
-                                     self.user_spot_radius_x_nm) if image.ndim == 2 else (
-                            self.user_spot_radius_z_nm, self.user_spot_radius_y_nm,
-                            self.user_spot_radius_x_nm),
-                        log_kernel_size=None if not self.user_use_log_kernel_and_minimum_distance else (
-                            self.user_log_kernel_y_pixels,
-                            self.user_log_kernel_x_pixels) if image.ndim == 2 else (
-                            self.user_log_kernel_z_pixels, self.user_log_kernel_y_pixels,
-                            self.user_log_kernel_x_pixels),
-                        minimum_distance=None if not self.user_use_log_kernel_and_minimum_distance else (
-                            self.user_minimum_distance_y_pixels,
-                            self.user_minimum_distance_x_pixels) if image.ndim == 2 else (
-                            self.user_minimum_distance_z_pixels,
-                            self.user_minimum_distance_y_pixels,
-                            self.user_minimum_distance_x_pixels)
+                        voxel_size=(self.user_Voxel_Size_Y_nm,
+                                    self.user_Voxel_Size_X_nm) if image.ndim == 2 else (
+                            self.user_Voxel_Size_Z_nm, self.user_Voxel_Size_Y_nm,
+                            self.user_Voxel_Size_X_nm),
+                        spot_radius=(self.user_Spot_Radius_Y_nm,
+                                     self.user_Spot_Radius_X_nm) if image.ndim == 2 else (
+                            self.user_Spot_Radius_Z_nm, self.user_Spot_Radius_Y_nm,
+                            self.user_Spot_Radius_X_nm),
+                        log_kernel_size=None if not self.user_Use_Log_Kernel_and_Minimum_Distance else (
+                            self.user_Log_Kernel_Y_Pixels,
+                            self.user_Log_Kernel_X_Pixels) if image.ndim == 2 else (
+                            self.user_Log_Kernel_Z_Pixels, self.user_Log_Kernel_Y_Pixels,
+                            self.user_Log_Kernel_X_Pixels),
+                        minimum_distance=None if not self.user_Use_Log_Kernel_and_Minimum_Distance else (
+                            self.user_Minimum_Distance_Y_Pixels,
+                            self.user_Minimum_Distance_X_Pixels) if image.ndim == 2 else (
+                            self.user_Minimum_Distance_Z_Pixels,
+                            self.user_Minimum_Distance_Y_Pixels,
+                            self.user_Minimum_Distance_X_Pixels)
                     )
                 except Exception as e:
                     raise PipelineRunningException("Spot Detection Error", str(e))
@@ -167,11 +167,11 @@ class SpotDetectionModule(Module):
 
                 mask_seg = None
                 if self.inputs.mask_paths.data is not None:
-                    if image_id in self.inputs.mask_paths.data and self.user_segmentation_channel in \
+                    if image_id in self.inputs.mask_paths.data and self.user_Segmentation_Channel in \
                             self.inputs.mask_paths.data[image_id]:
                         mask_seg = np.load(
                             Path(
-                                self.inputs.mask_paths.data[image_id][self.user_segmentation_channel]
+                                self.inputs.mask_paths.data[image_id][self.user_Segmentation_Channel]
                             ),
                             allow_pickle=True
                         ).item()
@@ -179,7 +179,7 @@ class SpotDetectionModule(Module):
                     spots,
                     empty_mask,
                     mask_seg,
-                    self.user_mask_spot_radius_pixels
+                    self.user_Mask_Spot_Radius_Pixels
                 )
 
                 axes = (0, 2, 1) if len(mask["masks"].shape) == 3 else (1, 0)

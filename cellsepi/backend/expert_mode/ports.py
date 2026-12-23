@@ -11,12 +11,13 @@ class Port:
     that the `data_type` is identical. Mismatched data types on ports with the same name
     will raise a `TypeError` in the `Pipe` during data transfer.
     """
+
     def __init__(self, name: str, data_type: type, opt: bool = False, multi: Union[bool, Set[str]] = False):
         self.name = name
-        self.data_type = data_type #type
-        self.opt = opt #optional
+        self.data_type = data_type  # type
+        self.opt = opt  # optional
         if not multi:
-            self.mode = "single" #how many inputs are allowed
+            self.mode = "single"  # how many inputs are allowed
             self._data = None
         elif isinstance(multi, (set, list, tuple)):
             self.mode = "multi_tagged"
@@ -67,7 +68,7 @@ class Port:
         Raises:
             TypeError: If the data type is not the required type.
         """
-        if not(isinstance(value, self.data_type) or value is None):
+        if not (isinstance(value, self.data_type) or value is None):
             raise TypeError(f"Expected data of type {self.data_type}, got {type(value)}!")
         if self.mode == "single":
             self._data = value
@@ -81,6 +82,7 @@ class Port:
 
     def __str__(self):
         return f"port_name: {self.name}, port_data_type: {self.data_type.__name__}, opt: {self.opt}, data: {self.data}, mode: {self.mode}"
+
 
 class InputPort(Port):
     """
@@ -109,8 +111,10 @@ class InputPort(Port):
     InputPort("image_paths", dict, multi={"SEG", "SDM"})
     ```
     """
-    def __init__(self, name: str, data_type: type, opt: bool = False,  multi: Union[bool, Set[str]] = False):
-        super().__init__(name, data_type, opt,multi)
+
+    def __init__(self, name: str, data_type: type, opt: bool = False, multi: Union[bool, Set[str]] = False):
+        super().__init__(name, data_type, opt, multi)
+
 
 class OutputPort(Port):
     """
@@ -127,6 +131,7 @@ class OutputPort(Port):
     OutputPort("mask_paths", dict)
     ```
     """
+
     def __init__(self, name: str, data_type: type):
         super().__init__(name, data_type)
 
