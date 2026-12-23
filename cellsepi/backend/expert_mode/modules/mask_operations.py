@@ -37,9 +37,9 @@ class MaskOperations(Module):
     def run(self):
         base_dir = self.get_working_directory()
 
-        # ToDo Continue here with checking how values for A and B can be ob
-        masks_A = self.inputs.mask_paths.data["A"]
-        masks_B = self.inputs.mask_paths.data["B"]
+
+        masks_A = self.inputs.mask_paths.data["A"][-1]
+        masks_B = self.inputs.mask_paths.data["B"][-1]
         n_series = len(masks_A)
         n_series_B = len(masks_B)
         assert n_series == n_series_B, "Number of series in A and B must be equal."
@@ -62,9 +62,10 @@ class MaskOperations(Module):
 
             assert series in masks_B, f"Series {series} not found in B."
 
-
-            assert channel_A in masks_A[series], f"Channel {channel_A} not found in A series {series}."
-            assert channel_B in masks_B[series], f"Channel {channel_B} not found in B series {series}."
+            if channel_A not in masks_A[series]:
+                raise ValueError(f"Channel {channel_A} not found in A series {series}.")
+            if channel_B not in masks_B[series]:
+                raise ValueError(f"Channel {channel_B} not found in B series {series}.")
 
             mask_A_path = masks_A[series][channel_A]
             mask_A_path = pathlib.Path(mask_A_path)
