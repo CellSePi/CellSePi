@@ -170,6 +170,7 @@ class ActiveLearning(Module):
         self._canvas.mask_opacity = self.mask_opacity
 
         #GUI
+        self._preview_image_paths = {}
 
         # GUI
 
@@ -341,6 +342,7 @@ class ActiveLearning(Module):
         )
 
         src = convert_tiffs_to_png_parallel(self.inputs.image_paths.data)
+        self._preview_image_paths = src
 
         n_series = len(src)
 
@@ -1264,6 +1266,11 @@ class ActiveLearning(Module):
             "gpu_flag": bool(self.gpu_checkbox.value),
             "pretrained_path": pretrained_path,
             "diameter": diameter if diameter > 0 else None,
+            "standard_aug": True,
+            "additional_aug": False,
+            "brightness": 0.0,
+            "contrast": 0.0,
+            "noise": 0.0,
         }
 
         try:
@@ -1436,7 +1443,7 @@ class ActiveLearning(Module):
 
         for image_id in self.selected_for_review:
 
-            channels = self.inputs.image_paths.data.get(image_id, {})
+            channels = self._preview_image_paths.get(image_id, {})
             channel_cards = []
 
             for channel_id, image_path in channels.items():

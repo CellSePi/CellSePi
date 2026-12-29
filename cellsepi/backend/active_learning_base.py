@@ -158,6 +158,7 @@ class ActiveLearningBase:
 
         # Canvas
         self._canvas = self._get_canvas()
+        #self._preview_image_paths = {}
 
 
 
@@ -638,7 +639,7 @@ class ActiveLearningBase:
 
         for image_id in self.selected_for_review:
 
-            channels = self.get_image_paths().get(image_id, {})
+            channels = self._get_preview_image_paths().get(image_id, {})
             channel_cards = []
 
             for channel_id, image_path in channels.items():
@@ -1229,6 +1230,11 @@ class ActiveLearningBase:
             "gpu_flag": bool(self.gpu_checkbox.value),
             "pretrained_path": pretrained_path,
             "diameter": diameter if diameter > 0 else None,
+            "standard_aug": True,
+            "additional_aug": False,
+            "brightness": 0.0,
+            "contrast": 0.0,
+            "noise": 0.0,
         }
 
         try:
@@ -1795,4 +1801,7 @@ class ActiveLearningBase:
                     visible=False,
                     padding=5,
                 )
+
+    def _get_preview_image_paths(self):
+        raise NotImplementedError
 

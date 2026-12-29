@@ -74,6 +74,7 @@ class DirectoryCard(ft.Card):
         if gui is not None:
             super().__init__()
             self.gui = gui
+            self.preview_image_paths = {}
             self.count_results_txt = ft.Text(value="Results: 0")
             self.directory_path = ft.Text(value='Directory Path', weight=ft.FontWeight.BOLD)
             self.formatted_path = ft.Text(value=format_directory_path(self.directory_path.value),
@@ -459,6 +460,9 @@ class DirectoryCard(ft.Card):
         self.gui.page.update()
 
         src = convert_tiffs_to_png_parallel(self.gui.csp.image_paths)
+
+        self.preview_image_paths.clear()
+        self.preview_image_paths.update(src)
 
         self.selected_images_visualise.clear()
         self.active_learning_selected_visualise.clear()

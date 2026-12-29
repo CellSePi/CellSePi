@@ -143,3 +143,6 @@ class ActiveLearning(ft.Container, ActiveLearningBase):
         self._canvas.set_main_paths(self.get_image_paths())
         self._canvas.set_mask_paths(self.get_mask_paths())
         self._canvas.reset_image(without_update=True)
+
+    def get_preview_image_paths(self):
+        return self.gui.directory.preview_image_paths
